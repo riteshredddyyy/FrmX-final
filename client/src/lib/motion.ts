@@ -1,0 +1,31 @@
+/**
+ * Framer Motion animation variants
+ */
+
+export const fadeUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 },
+};
+
+export const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+export const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 },
+};
+
+export const cardHover = {
+  scale: 1.02,
+  transition: {
+    duration: 0.2,
+    ease: "easeInOut",
+  },
+};
