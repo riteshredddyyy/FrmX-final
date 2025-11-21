@@ -5,7 +5,7 @@
       "name": "Green Valley Organic Farms",
       "location": "Punjab, India",
       "rating": "4.9",
-      "avatar": "/images/farms/green-valley.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["Organic India", "FSSAI", "ISO 22000"],
       "established": "1998",
       "area": "120 acres",
@@ -16,7 +16,7 @@
       "name": "Sunrise Fresh Produce",
       "location": "Maharashtra, India",
       "rating": "4.8",
-      "avatar": "/images/farms/sunrise.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["Organic India", "Green Certified"],
       "established": "2005",
       "area": "85 acres",
@@ -27,7 +27,7 @@
       "name": "Golden Harvest Co-op",
       "location": "Haryana, India",
       "rating": "4.7",
-      "avatar": "/images/farms/golden-harvest.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["FSSAI", "Sustainable Farms"],
       "established": "2010",
       "area": "200 acres",
@@ -38,7 +38,7 @@
       "name": "Organic Fields Ltd",
       "location": "Kerala, India",
       "rating": "4.9",
-      "avatar": "/images/farms/organic-fields.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["Organic India", "Eco Alliance", "Rainforest Alliance"],
       "established": "2001",
       "area": "95 acres",
@@ -49,7 +49,7 @@
       "name": "Heritage Grains Farm",
       "location": "Rajasthan, India",
       "rating": "4.6",
-      "avatar": "/images/farms/heritage.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["FSSAI", "ISO 22000"],
       "established": "1985",
       "area": "300 acres",
@@ -60,7 +60,7 @@
       "name": "Pure Earth Organics",
       "location": "Uttar Pradesh, India",
       "rating": "4.8",
-      "avatar": "/images/farms/pure-earth.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["Organic India", "Green Certified", "FSSAI"],
       "established": "2008",
       "area": "150 acres",
@@ -71,7 +71,7 @@
       "name": "Mountain Fresh Produce",
       "location": "Himachal Pradesh, India",
       "rating": "4.7",
-      "avatar": "/images/farms/mountain-fresh.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["FSSAI", "Sustainable Farms"],
       "established": "2012",
       "area": "60 acres",
@@ -82,7 +82,7 @@
       "name": "Coastal Farms Group",
       "location": "Tamil Nadu, India",
       "rating": "4.5",
-      "avatar": "/images/farms/coastal.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["FSSAI"],
       "established": "2015",
       "area": "110 acres",
@@ -93,7 +93,7 @@
       "name": "EcoHarvest Collective",
       "location": "Karnataka, India",
       "rating": "4.9",
-      "avatar": "/images/farms/ecoharvest.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["Organic India", "Eco Alliance", "Green Certified"],
       "established": "2003",
       "area": "175 acres",
@@ -104,7 +104,7 @@
       "name": "Royal Fields Estate",
       "location": "Gujarat, India",
       "rating": "4.6",
-      "avatar": "/images/farms/royal-fields.jpg",
+      "avatar": "/images/fallback.svg",
       "certifications": ["FSSAI", "ISO 22000"],
       "established": "1992",
       "area": "250 acres",
@@ -118,7 +118,7 @@
       "description": "Premium vine-ripened tomatoes from certified organic farm. Rich flavor and perfect for salads.",
       "currentPrice": "45.00",
       "percentChange": "12.50",
-      "image": "/images/products/tomatoes.jpg",
+      "image": "/images/tomato-batch-a.png",
       "quantityKg": 450,
       "harvestTime": "2025-11-18T06:00:00Z",
       "farmId": "farm-1",
@@ -140,7 +140,7 @@
       "description": "Fresh red onions with strong flavor. Perfect for cooking and raw consumption.",
       "currentPrice": "38.00",
       "percentChange": "8.50",
-      "image": "/images/products/onions.jpg",
+      "image": "/images/onion-premium.png",
       "quantityKg": 620,
       "harvestTime": "2025-11-17T05:30:00Z",
       "farmId": "farm-2",
@@ -162,7 +162,7 @@
       "description": "High-quality potatoes suitable for all cooking methods. Fresh from harvest.",
       "currentPrice": "28.00",
       "percentChange": "-3.20",
-      "image": "/images/products/potatoes.jpg",
+      "image": "/images/potato-fresh.png",
       "quantityKg": 890,
       "harvestTime": "2025-11-15T07:00:00Z",
       "farmId": "farm-3",
@@ -184,7 +184,7 @@
       "description": "Sweet and crunchy organic carrots. Rich in vitamins and antioxidants.",
       "currentPrice": "42.00",
       "percentChange": "15.20",
-      "image": "/images/products/carrots.jpg",
+      "image": "/images/carrot-organic.png",
       "quantityKg": 340,
       "harvestTime": "2025-11-19T06:30:00Z",
       "farmId": "farm-1",
@@ -206,7 +206,7 @@
       "description": "Tender baby spinach leaves. Perfect for salads and smoothies.",
       "currentPrice": "95.00",
       "percentChange": "5.50",
-      "image": "/images/products/spinach.jpg",
+      "image": "/images/spinach-organic.png",
       "quantityKg": 180,
       "harvestTime": "2025-11-20T05:00:00Z",
       "farmId": "farm-6",
@@ -225,10 +225,10 @@
     {
       "id": "prod-6",
       "name": "Green Capsicum",
-      "description": "Fresh bell peppers with crisp texture. Great for stir-fries and salads.",
+      "description": "Fresh bell peppers with crisp texture. Perfect for stir-fries and salads.",
       "currentPrice": "68.00",
       "percentChange": "10.20",
-      "image": "/images/products/capsicum.jpg",
+      "image": "/images/bell-pepper-green.png",
       "quantityKg": 275,
       "harvestTime": "2025-11-19T06:00:00Z",
       "farmId": "farm-2",
@@ -250,7 +250,7 @@
       "description": "Premium white cauliflower heads. Fresh and nutritious.",
       "currentPrice": "35.00",
       "percentChange": "6.80",
-      "image": "/images/products/cauliflower.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 420,
       "harvestTime": "2025-11-18T07:00:00Z",
       "farmId": "farm-3",
@@ -272,7 +272,7 @@
       "description": "Crisp green lettuce perfect for fresh salads. Grown without pesticides.",
       "currentPrice": "78.00",
       "percentChange": "12.00",
-      "image": "/images/products/lettuce.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 145,
       "harvestTime": "2025-11-20T05:30:00Z",
       "farmId": "farm-1",
@@ -294,7 +294,7 @@
       "description": "Fresh broccoli florets packed with nutrients. Perfect for healthy meals.",
       "currentPrice": "72.00",
       "percentChange": "8.50",
-      "image": "/images/products/broccoli.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 230,
       "harvestTime": "2025-11-19T06:30:00Z",
       "farmId": "farm-6",
@@ -313,10 +313,10 @@
     {
       "id": "prod-10",
       "name": "Cucumber",
-      "description": "Fresh and crunchy cucumbers. Great for salads and pickles.",
+      "description": "Crisp and refreshing cucumbers. Great for salads and smoothies.",
       "currentPrice": "32.00",
-      "percentChange": "4.20",
-      "image": "/images/products/cucumber.jpg",
+      "percentChange": "3.20",
+      "image": "/images/cucumber-fresh.png",
       "quantityKg": 510,
       "harvestTime": "2025-11-18T06:00:00Z",
       "farmId": "farm-2",
@@ -338,7 +338,7 @@
       "description": "Premium Alphonso mangoes from Ratnagiri. Sweet and aromatic.",
       "currentPrice": "285.00",
       "percentChange": "18.50",
-      "image": "/images/products/mangoes.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 320,
       "harvestTime": "2025-11-17T07:00:00Z",
       "farmId": "farm-2",
@@ -360,7 +360,7 @@
       "description": "Fresh robusta bananas. Perfect ripeness for immediate consumption.",
       "currentPrice": "42.00",
       "percentChange": "5.00",
-      "image": "/images/products/bananas.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 680,
       "harvestTime": "2025-11-19T06:00:00Z",
       "farmId": "farm-8",
@@ -382,7 +382,7 @@
       "description": "Crisp Himalayan apples. Naturally sweet with perfect crunch.",
       "currentPrice": "145.00",
       "percentChange": "7.80",
-      "image": "/images/products/apples.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 425,
       "harvestTime": "2025-11-16T08:00:00Z",
       "farmId": "farm-7",
@@ -404,7 +404,7 @@
       "description": "Juicy pomegranates packed with antioxidants. Premium quality.",
       "currentPrice": "165.00",
       "percentChange": "10.50",
-      "image": "/images/products/pomegranates.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 290,
       "harvestTime": "2025-11-18T06:30:00Z",
       "farmId": "farm-2",
@@ -426,7 +426,7 @@
       "description": "Fresh and aromatic guavas. Rich in vitamin C.",
       "currentPrice": "55.00",
       "percentChange": "3.80",
-      "image": "/images/products/guavas.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 385,
       "harvestTime": "2025-11-19T07:00:00Z",
       "farmId": "farm-8",
@@ -448,7 +448,7 @@
       "description": "Sweet and ripe papayas. Perfect for breakfast and desserts.",
       "currentPrice": "48.00",
       "percentChange": "6.70",
-      "image": "/images/products/papayas.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 440,
       "harvestTime": "2025-11-18T06:00:00Z",
       "farmId": "farm-2",
@@ -470,7 +470,7 @@
       "description": "Seedless green grapes. Sweet and refreshing.",
       "currentPrice": "125.00",
       "percentChange": "8.70",
-      "image": "/images/products/grapes.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 215,
       "harvestTime": "2025-11-17T07:30:00Z",
       "farmId": "farm-2",
@@ -492,7 +492,7 @@
       "description": "Juicy and sweet watermelons. Perfect for summer.",
       "currentPrice": "24.00",
       "percentChange": "4.30",
-      "image": "/images/products/watermelons.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 950,
       "harvestTime": "2025-11-16T06:00:00Z",
       "farmId": "farm-8",
@@ -514,7 +514,7 @@
       "description": "Premium aged basmati rice. Long grain and aromatic.",
       "currentPrice": "82.00",
       "percentChange": "-2.40",
-      "image": "/images/products/basmati-rice.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 1200,
       "harvestTime": "2025-10-15T08:00:00Z",
       "farmId": "farm-5",
@@ -536,7 +536,7 @@
       "description": "Organic brown rice. High in fiber and nutrients.",
       "currentPrice": "68.00",
       "percentChange": "1.50",
-      "image": "/images/products/brown-rice.jpg",
+      "image": "/images/fallback.svg",
       "quantityKg": 850,
       "harvestTime": "2025-10-20T08:00:00Z",
       "farmId": "farm-5",
@@ -557,8 +557,8 @@
     {
       "id": "order-1",
       "items": [
-        {"produceId": "prod-1", "produceName": "Organic Tomatoes", "quantityKg": 10, "pricePerKg": "45.00", "image": "/images/products/tomatoes.jpg"},
-        {"produceId": "prod-2", "produceName": "Red Onions", "quantityKg": 15, "pricePerKg": "38.00", "image": "/images/products/onions.jpg"}
+        {"produceId": "prod-1", "produceName": "Organic Tomatoes", "quantityKg": 10, "pricePerKg": "45.00", "image": "/images/tomato-batch-a.png"},
+        {"produceId": "prod-2", "produceName": "Red Onions", "quantityKg": 15, "pricePerKg": "38.00", "image": "/images/onion-premium.png"}
       ],
       "status": "delivered",
       "deliveryAddress": "123 MG Road, Bangalore, Karnataka - 560001",
@@ -573,7 +573,7 @@
     {
       "id": "order-2",
       "items": [
-        {"produceId": "prod-11", "produceName": "Alphonso Mangoes", "quantityKg": 5, "pricePerKg": "285.00", "image": "/images/products/mangoes.jpg"}
+        {"produceId": "prod-11", "produceName": "Alphonso Mangoes", "quantityKg": 5, "pricePerKg": "285.00", "image": "/images/fallback.svg"}
       ],
       "status": "delivered",
       "deliveryAddress": "45 Park Street, Mumbai, Maharashtra - 400001",
@@ -588,8 +588,8 @@
     {
       "id": "order-3",
       "items": [
-        {"produceId": "prod-3", "produceName": "Potatoes", "quantityKg": 25, "pricePerKg": "28.00", "image": "/images/products/potatoes.jpg"},
-        {"produceId": "prod-10", "produceName": "Cucumber", "quantityKg": 10, "pricePerKg": "32.00", "image": "/images/products/cucumber.jpg"}
+        {"produceId": "prod-3", "produceName": "Potatoes", "quantityKg": 25, "pricePerKg": "28.00", "image": "/images/potato-fresh.png"},
+        {"produceId": "prod-10", "produceName": "Cucumber", "quantityKg": 10, "pricePerKg": "32.00", "image": "/images/cucumber-fresh.png"}
       ],
       "status": "delivery",
       "deliveryAddress": "78 Civil Lines, Delhi - 110054",
@@ -604,7 +604,7 @@
     {
       "id": "order-4",
       "items": [
-        {"produceId": "prod-13", "produceName": "Organic Apples", "quantityKg": 8, "pricePerKg": "145.00", "image": "/images/products/apples.jpg"}
+        {"produceId": "prod-13", "produceName": "Organic Apples", "quantityKg": 8, "pricePerKg": "145.00", "image": "/images/fallback.svg"}
       ],
       "status": "packed",
       "deliveryAddress": "12 Residency Road, Pune, Maharashtra - 411001",
@@ -619,8 +619,8 @@
     {
       "id": "order-5",
       "items": [
-        {"produceId": "prod-5", "produceName": "Baby Spinach", "quantityKg": 3, "pricePerKg": "95.00", "image": "/images/products/spinach.jpg"},
-        {"produceId": "prod-8", "produceName": "Organic Lettuce", "quantityKg": 2, "pricePerKg": "78.00", "image": "/images/products/lettuce.jpg"}
+        {"produceId": "prod-5", "produceName": "Baby Spinach", "quantityKg": 3, "pricePerKg": "95.00", "image": "/images/spinach-organic.png"},
+        {"produceId": "prod-8", "produceName": "Organic Lettuce", "quantityKg": 2, "pricePerKg": "78.00", "image": "/images/fallback.svg"}
       ],
       "status": "harvest",
       "deliveryAddress": "56 Sector 17, Chandigarh - 160017",
@@ -635,7 +635,7 @@
     {
       "id": "order-6",
       "items": [
-        {"produceId": "prod-19", "produceName": "Basmati Rice", "quantityKg": 50, "pricePerKg": "82.00", "image": "/images/products/basmati-rice.jpg"}
+        {"produceId": "prod-19", "produceName": "Basmati Rice", "quantityKg": 50, "pricePerKg": "82.00", "image": "/images/fallback.svg"}
       ],
       "status": "delivered",
       "deliveryAddress": "89 Anna Salai, Chennai, Tamil Nadu - 600002",
@@ -650,8 +650,8 @@
     {
       "id": "order-7",
       "items": [
-        {"produceId": "prod-4", "produceName": "Fresh Carrots", "quantityKg": 12, "pricePerKg": "42.00", "image": "/images/products/carrots.jpg"},
-        {"produceId": "prod-7", "produceName": "Cauliflower", "quantityKg": 8, "pricePerKg": "35.00", "image": "/images/products/cauliflower.jpg"}
+        {"produceId": "prod-4", "produceName": "Fresh Carrots", "quantityKg": 12, "pricePerKg": "42.00", "image": "/images/carrot-organic.png"},
+        {"produceId": "prod-7", "produceName": "Cauliflower", "quantityKg": 8, "pricePerKg": "35.00", "image": "/images/fallback.svg"}
       ],
       "status": "delivered",
       "deliveryAddress": "34 Camac Street, Kolkata, West Bengal - 700017",
@@ -666,7 +666,7 @@
     {
       "id": "order-8",
       "items": [
-        {"produceId": "prod-14", "produceName": "Pomegranates", "quantityKg": 6, "pricePerKg": "165.00", "image": "/images/products/pomegranates.jpg"}
+        {"produceId": "prod-14", "produceName": "Pomegranates", "quantityKg": 6, "pricePerKg": "165.00", "image": "/images/fallback.svg"}
       ],
       "status": "listing",
       "deliveryAddress": "67 Connaught Place, New Delhi - 110001",
@@ -681,8 +681,8 @@
     {
       "id": "order-9",
       "items": [
-        {"produceId": "prod-6", "produceName": "Green Capsicum", "quantityKg": 5, "pricePerKg": "68.00", "image": "/images/products/capsicum.jpg"},
-        {"produceId": "prod-9", "produceName": "Broccoli", "quantityKg": 4, "pricePerKg": "72.00", "image": "/images/products/broccoli.jpg"}
+        {"produceId": "prod-6", "produceName": "Green Capsicum", "quantityKg": 5, "pricePerKg": "68.00", "image": "/images/bell-pepper-green.png"},
+        {"produceId": "prod-9", "produceName": "Broccoli", "quantityKg": 4, "pricePerKg": "72.00", "image": "/images/fallback.svg"}
       ],
       "status": "delivered",
       "deliveryAddress": "23 Banjara Hills, Hyderabad, Telangana - 500034",
@@ -697,7 +697,7 @@
     {
       "id": "order-10",
       "items": [
-        {"produceId": "prod-12", "produceName": "Bananas (Robusta)", "quantityKg": 20, "pricePerKg": "42.00", "image": "/images/products/bananas.jpg"}
+        {"produceId": "prod-12", "produceName": "Bananas (Robusta)", "quantityKg": 20, "pricePerKg": "42.00", "image": "/images/fallback.svg"}
       ],
       "status": "delivered",
       "deliveryAddress": "101 Lake Road, Jaipur, Rajasthan - 302001",

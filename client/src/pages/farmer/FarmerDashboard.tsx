@@ -343,8 +343,6 @@ export default function FarmerDashboard() {
             <EntityTable
               data={data.batches || []}
               columns={batchesColumns}
-              hoverable
-              striped
             />
           </div>
         </motion.div>
@@ -365,8 +363,6 @@ export default function FarmerDashboard() {
             <EntityTable
               data={data.orders || []}
               columns={ordersColumns}
-              hoverable
-              striped
             />
           </div>
         </motion.div>

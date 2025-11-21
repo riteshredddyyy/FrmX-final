@@ -3,7 +3,7 @@
  * Apple + Fintech cinematic animations, parallax, text stagger, micro-interactions
  */
 
-import { Variants } from "framer-motion";
+import type { Variants, TargetAndTransition } from "framer-motion";
 
 // ========================================
 // EASING CURVES (Premium motion)

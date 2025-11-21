@@ -1,14 +1,15 @@
 import { ReactNode } from "react";
 import { Redirect } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useBuyerContext } from "@/context/BuyerContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { UserRole } from "@/types/auth";
-import type { BuyerType } from "@/../../shared/schema";
 
 interface ProtectedRouteProps {
   children: ReactNode;
   role?: UserRole;
-  buyerType?: BuyerType; // Optional: check buyer type for bulk routes
+  requireBulk?: boolean; // For bulk-only routes
+  requireRetail?: boolean; // For retail-only routes
 }
 
 /**
@@ -16,19 +17,16 @@ interface ProtectedRouteProps {
  * 
  * - Requires authentication
  * - Optionally validates user role
- * - Optionally validates buyer type (for bulk routes)
- * - Redirects unauthorized users to role-appropriate home:
- *   * Admin -> /admin/dashboard
- *   * Farmer -> /farmer/dashboard
- *   * Bulk buyer -> /bulk/market
- *   * Small buyer -> /marketplace
- *   * Unauthenticated -> /login
+ * - Optionally validates buyer type (for bulk/retail routes)
+ * - Shows loading state while auth/buyerType is initializing
+ * - Redirects unauthorized users to role-appropriate home
  */
-export function ProtectedRoute({ children, role, buyerType }: ProtectedRouteProps) {
-  const { user, loading, isTokenExpired } = useAuth();
+export function ProtectedRoute({ children, role, requireBulk, requireRetail }: ProtectedRouteProps) {
+  const { user, loading: authLoading, isTokenExpired } = useAuth();
+  const { buyerType, isLoading: buyerLoading } = useBuyerContext();
 
-  // Show loading skeleton while checking auth state
-  if (loading) {
+  // Show loading skeleton while checking auth state or buyer type
+  if (authLoading || buyerLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="space-y-4 w-full max-w-md px-4">
@@ -42,12 +40,12 @@ export function ProtectedRoute({ children, role, buyerType }: ProtectedRouteProp
 
   // Check if token is expired
   if (user && isTokenExpired()) {
-    return <Redirect to="/login" />;
+    return <Redirect to="/signin" />;
   }
 
-  // No user - redirect to login
+  // No user - redirect to signin
   if (!user) {
-    return <Redirect to="/login" />;
+    return <Redirect to="/signin" />;
   }
 
   // User exists but role doesn't match - redirect to role-appropriate home
@@ -57,18 +55,19 @@ export function ProtectedRoute({ children, role, buyerType }: ProtectedRouteProp
     } else if (user.role === "farmer") {
       return <Redirect to="/farmer/dashboard" />;
     } else if (user.role === "buyer") {
-      return <Redirect to="/marketplace" />;
+      // Redirect buyer to correct marketplace based on buyerType
+      return <Redirect to={buyerType === "bulk" ? "/bulk" : "/"} />;
     }
-    return <Redirect to="/login" />;
+    return <Redirect to="/signin" />;
   }
 
-  // Check buyer type if specified (for bulk-only routes)
-  if (buyerType && user.buyerType !== buyerType) {
-    // Redirect to appropriate marketplace based on buyer type
-    if (user.buyerType === "bulk") {
-      return <Redirect to="/bulk/market" />;
-    } else {
-      return <Redirect to="/marketplace" />;
+  // Check buyer type restrictions (only for buyer role)
+  if (user.role === "buyer") {
+    if (requireBulk && buyerType !== "bulk") {
+      return <Redirect to="/home" replace />;
+    }
+    if (requireRetail && buyerType !== "retail") {
+      return <Redirect to="/bulk" replace />;
     }
   }
 

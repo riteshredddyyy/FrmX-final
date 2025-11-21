@@ -30,6 +30,7 @@ export const ROUTES = {
   USER_ORDERS: "/orders",
 
   // Bulk Buyer routes (exclusive to bulk buyers)
+  BULK_HOME: "/bulk",
   BULK_MARKET: "/bulk/market",
   BULK_PRODUCT_DETAIL: (id: string) => `/bulk/product/${id}`,
   BULK_CART: "/bulk/cart",

@@ -15,18 +15,10 @@ interface ProduceCardProps {
 }
 
 /**
- * Safe Price Resolver - Checks multiple fields in priority order
- * Returns numeric price value or null if not available
+ * Safe Price Resolver - Returns numeric price value or null if not available
  */
 function resolvePriceValue(produce: Produce): number | null {
-  const price =
-    (produce?.pricePerUnit as any) ??
-    (produce?.price as any) ??
-    (produce?.unitPrice as any) ??
-    (produce?.basePrice as any) ??
-    (produce?.currentPrice as any) ??
-    null;
-
+  const price = produce?.currentPrice ?? null;
   const numPrice = price !== null ? Number(price) : null;
   return numPrice !== null && !isNaN(numPrice) && numPrice > 0 ? numPrice : null;
 }
@@ -211,20 +203,27 @@ export function ProduceCard({ produce, onAddToCart, onQuickView }: ProduceCardPr
           </p>
 
           {/* AVAILABILITY STATUS */}
-          <div className="flex items-center gap-2">
-            <CheckCircle2
-              className={`w-4 h-4 flex-shrink-0 ${
-                isAvailable ? "text-emerald-500" : "text-slate-300"
-              }`}
-            />
-            <span
-              className={`text-sm font-medium ${
-                isAvailable ? "text-emerald-600" : "text-slate-500"
-              }`}
-              data-testid={`text-availability-${produce.id}`}
-            >
-              {isAvailable ? "Available" : "Out of Stock"}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle2
+                className={`w-4 h-4 flex-shrink-0 ${
+                  isAvailable ? "text-emerald-500" : "text-slate-300"
+                }`}
+              />
+              <span
+                className={`text-sm font-medium ${
+                  isAvailable ? "text-emerald-600" : "text-slate-500"
+                }`}
+                data-testid={`text-availability-${produce.id}`}
+              >
+                {isAvailable ? "Available" : "Out of Stock"}
+              </span>
+            </div>
+            {isAvailable && (
+              <span className="text-xs text-slate-500 font-medium">
+                {produce.quantityKg} kg in stock
+              </span>
+            )}
           </div>
 
           {/* PRICE SECTION - Bold & Premium with Sparkline */}

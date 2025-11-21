@@ -6,6 +6,920 @@ import { createServer } from "http";
 
 // server/storage.ts
 import { randomUUID } from "crypto";
+
+// client/src/data/seed/seed.json
+var seed_default = {
+  farms: [
+    {
+      id: "farm-1",
+      name: "Green Valley Organic Farms",
+      location: "Punjab, India",
+      rating: "4.9",
+      avatar: "/images/farms/green-valley.jpg",
+      certifications: ["Organic India", "FSSAI", "ISO 22000"],
+      established: "1998",
+      area: "120 acres",
+      story: "Family-owned organic farm specializing in premium vegetables and grains for three generations."
+    },
+    {
+      id: "farm-2",
+      name: "Sunrise Fresh Produce",
+      location: "Maharashtra, India",
+      rating: "4.8",
+      avatar: "/images/farms/sunrise.jpg",
+      certifications: ["Organic India", "Green Certified"],
+      established: "2005",
+      area: "85 acres",
+      story: "Modern farming techniques combined with traditional wisdom to produce the freshest fruits and vegetables."
+    },
+    {
+      id: "farm-3",
+      name: "Golden Harvest Co-op",
+      location: "Haryana, India",
+      rating: "4.7",
+      avatar: "/images/farms/golden-harvest.jpg",
+      certifications: ["FSSAI", "Sustainable Farms"],
+      established: "2010",
+      area: "200 acres",
+      story: "Cooperative of 50+ farmers committed to sustainable agriculture and fair trade practices."
+    },
+    {
+      id: "farm-4",
+      name: "Organic Fields Ltd",
+      location: "Kerala, India",
+      rating: "4.9",
+      avatar: "/images/farms/organic-fields.jpg",
+      certifications: ["Organic India", "Eco Alliance", "Rainforest Alliance"],
+      established: "2001",
+      area: "95 acres",
+      story: "Tropical organic farming with focus on coconut, spices, and exotic fruits."
+    },
+    {
+      id: "farm-5",
+      name: "Heritage Grains Farm",
+      location: "Rajasthan, India",
+      rating: "4.6",
+      avatar: "/images/farms/heritage.jpg",
+      certifications: ["FSSAI", "ISO 22000"],
+      established: "1985",
+      area: "300 acres",
+      story: "Preserving ancient grain varieties while using modern organic farming methods."
+    },
+    {
+      id: "farm-6",
+      name: "Pure Earth Organics",
+      location: "Uttar Pradesh, India",
+      rating: "4.8",
+      avatar: "/images/farms/pure-earth.jpg",
+      certifications: ["Organic India", "Green Certified", "FSSAI"],
+      established: "2008",
+      area: "150 acres",
+      story: "Certified organic farm growing premium vegetables with zero chemical fertilizers."
+    },
+    {
+      id: "farm-7",
+      name: "Mountain Fresh Produce",
+      location: "Himachal Pradesh, India",
+      rating: "4.7",
+      avatar: "/images/farms/mountain-fresh.jpg",
+      certifications: ["FSSAI", "Sustainable Farms"],
+      established: "2012",
+      area: "60 acres",
+      story: "High-altitude organic farming producing the finest apples, plums, and berries."
+    },
+    {
+      id: "farm-8",
+      name: "Coastal Farms Group",
+      location: "Tamil Nadu, India",
+      rating: "4.5",
+      avatar: "/images/farms/coastal.jpg",
+      certifications: ["FSSAI"],
+      established: "2015",
+      area: "110 acres",
+      story: "Specializing in tropical fruits and vegetables with innovative irrigation systems."
+    },
+    {
+      id: "farm-9",
+      name: "EcoHarvest Collective",
+      location: "Karnataka, India",
+      rating: "4.9",
+      avatar: "/images/farms/ecoharvest.jpg",
+      certifications: ["Organic India", "Eco Alliance", "Green Certified"],
+      established: "2003",
+      area: "175 acres",
+      story: "Award-winning sustainable farm using solar power and rainwater harvesting."
+    },
+    {
+      id: "farm-10",
+      name: "Royal Fields Estate",
+      location: "Gujarat, India",
+      rating: "4.6",
+      avatar: "/images/farms/royal-fields.jpg",
+      certifications: ["FSSAI", "ISO 22000"],
+      established: "1992",
+      area: "250 acres",
+      story: "Large-scale organic farming with state-of-the-art processing and storage facilities."
+    }
+  ],
+  products: [
+    {
+      id: "prod-1",
+      name: "Organic Tomatoes",
+      description: "Premium vine-ripened tomatoes from certified organic farm. Rich flavor and perfect for salads.",
+      currentPrice: "45.00",
+      percentChange: "12.50",
+      image: "/images/products/tomatoes.jpg",
+      quantityKg: 450,
+      harvestTime: "2025-11-18T06:00:00Z",
+      farmId: "farm-1",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 40 },
+        { timestamp: "2025-11-15", price: 41 },
+        { timestamp: "2025-11-16", price: 42 },
+        { timestamp: "2025-11-17", price: 43 },
+        { timestamp: "2025-11-18", price: 44 },
+        { timestamp: "2025-11-19", price: 45 },
+        { timestamp: "2025-11-20", price: 45 }
+      ]
+    },
+    {
+      id: "prod-2",
+      name: "Red Onions",
+      description: "Fresh red onions with strong flavor. Perfect for cooking and raw consumption.",
+      currentPrice: "38.00",
+      percentChange: "8.50",
+      image: "/images/products/onions.jpg",
+      quantityKg: 620,
+      harvestTime: "2025-11-17T05:30:00Z",
+      farmId: "farm-2",
+      sentiment: "High",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 35 },
+        { timestamp: "2025-11-15", price: 36 },
+        { timestamp: "2025-11-16", price: 36 },
+        { timestamp: "2025-11-17", price: 37 },
+        { timestamp: "2025-11-18", price: 37 },
+        { timestamp: "2025-11-19", price: 38 },
+        { timestamp: "2025-11-20", price: 38 }
+      ]
+    },
+    {
+      id: "prod-3",
+      name: "Potatoes",
+      description: "High-quality potatoes suitable for all cooking methods. Fresh from harvest.",
+      currentPrice: "28.00",
+      percentChange: "-3.20",
+      image: "/images/products/potatoes.jpg",
+      quantityKg: 890,
+      harvestTime: "2025-11-15T07:00:00Z",
+      farmId: "farm-3",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 29 },
+        { timestamp: "2025-11-15", price: 29 },
+        { timestamp: "2025-11-16", price: 28.5 },
+        { timestamp: "2025-11-17", price: 28.5 },
+        { timestamp: "2025-11-18", price: 28 },
+        { timestamp: "2025-11-19", price: 28 },
+        { timestamp: "2025-11-20", price: 28 }
+      ]
+    },
+    {
+      id: "prod-4",
+      name: "Fresh Carrots",
+      description: "Sweet and crunchy organic carrots. Rich in vitamins and antioxidants.",
+      currentPrice: "42.00",
+      percentChange: "15.20",
+      image: "/images/products/carrots.jpg",
+      quantityKg: 340,
+      harvestTime: "2025-11-19T06:30:00Z",
+      farmId: "farm-1",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 36.5 },
+        { timestamp: "2025-11-15", price: 37 },
+        { timestamp: "2025-11-16", price: 38 },
+        { timestamp: "2025-11-17", price: 39 },
+        { timestamp: "2025-11-18", price: 40 },
+        { timestamp: "2025-11-19", price: 41 },
+        { timestamp: "2025-11-20", price: 42 }
+      ]
+    },
+    {
+      id: "prod-5",
+      name: "Baby Spinach",
+      description: "Tender baby spinach leaves. Perfect for salads and smoothies.",
+      currentPrice: "95.00",
+      percentChange: "5.50",
+      image: "/images/products/spinach.jpg",
+      quantityKg: 180,
+      harvestTime: "2025-11-20T05:00:00Z",
+      farmId: "farm-6",
+      sentiment: "Medium",
+      volatility: "High",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 90 },
+        { timestamp: "2025-11-15", price: 91 },
+        { timestamp: "2025-11-16", price: 92 },
+        { timestamp: "2025-11-17", price: 93 },
+        { timestamp: "2025-11-18", price: 94 },
+        { timestamp: "2025-11-19", price: 95 },
+        { timestamp: "2025-11-20", price: 95 }
+      ]
+    },
+    {
+      id: "prod-6",
+      name: "Green Capsicum",
+      description: "Fresh bell peppers with crisp texture. Great for stir-fries and salads.",
+      currentPrice: "68.00",
+      percentChange: "10.20",
+      image: "/images/products/capsicum.jpg",
+      quantityKg: 275,
+      harvestTime: "2025-11-19T06:00:00Z",
+      farmId: "farm-2",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 61.7 },
+        { timestamp: "2025-11-15", price: 63 },
+        { timestamp: "2025-11-16", price: 64 },
+        { timestamp: "2025-11-17", price: 65 },
+        { timestamp: "2025-11-18", price: 66 },
+        { timestamp: "2025-11-19", price: 67 },
+        { timestamp: "2025-11-20", price: 68 }
+      ]
+    },
+    {
+      id: "prod-7",
+      name: "Cauliflower",
+      description: "Premium white cauliflower heads. Fresh and nutritious.",
+      currentPrice: "35.00",
+      percentChange: "6.80",
+      image: "/images/products/cauliflower.jpg",
+      quantityKg: 420,
+      harvestTime: "2025-11-18T07:00:00Z",
+      farmId: "farm-3",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 32.8 },
+        { timestamp: "2025-11-15", price: 33 },
+        { timestamp: "2025-11-16", price: 33.5 },
+        { timestamp: "2025-11-17", price: 34 },
+        { timestamp: "2025-11-18", price: 34 },
+        { timestamp: "2025-11-19", price: 35 },
+        { timestamp: "2025-11-20", price: 35 }
+      ]
+    },
+    {
+      id: "prod-8",
+      name: "Organic Lettuce",
+      description: "Crisp green lettuce perfect for fresh salads. Grown without pesticides.",
+      currentPrice: "78.00",
+      percentChange: "12.00",
+      image: "/images/products/lettuce.jpg",
+      quantityKg: 145,
+      harvestTime: "2025-11-20T05:30:00Z",
+      farmId: "farm-1",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 69.6 },
+        { timestamp: "2025-11-15", price: 71 },
+        { timestamp: "2025-11-16", price: 73 },
+        { timestamp: "2025-11-17", price: 75 },
+        { timestamp: "2025-11-18", price: 76 },
+        { timestamp: "2025-11-19", price: 77 },
+        { timestamp: "2025-11-20", price: 78 }
+      ]
+    },
+    {
+      id: "prod-9",
+      name: "Broccoli",
+      description: "Fresh broccoli florets packed with nutrients. Perfect for healthy meals.",
+      currentPrice: "72.00",
+      percentChange: "8.50",
+      image: "/images/products/broccoli.jpg",
+      quantityKg: 230,
+      harvestTime: "2025-11-19T06:30:00Z",
+      farmId: "farm-6",
+      sentiment: "Medium",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 66.4 },
+        { timestamp: "2025-11-15", price: 68 },
+        { timestamp: "2025-11-16", price: 69 },
+        { timestamp: "2025-11-17", price: 70 },
+        { timestamp: "2025-11-18", price: 71 },
+        { timestamp: "2025-11-19", price: 72 },
+        { timestamp: "2025-11-20", price: 72 }
+      ]
+    },
+    {
+      id: "prod-10",
+      name: "Cucumber",
+      description: "Fresh and crunchy cucumbers. Great for salads and pickles.",
+      currentPrice: "32.00",
+      percentChange: "4.20",
+      image: "/images/products/cucumber.jpg",
+      quantityKg: 510,
+      harvestTime: "2025-11-18T06:00:00Z",
+      farmId: "farm-2",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 30.7 },
+        { timestamp: "2025-11-15", price: 31 },
+        { timestamp: "2025-11-16", price: 31 },
+        { timestamp: "2025-11-17", price: 31.5 },
+        { timestamp: "2025-11-18", price: 32 },
+        { timestamp: "2025-11-19", price: 32 },
+        { timestamp: "2025-11-20", price: 32 }
+      ]
+    },
+    {
+      id: "prod-11",
+      name: "Alphonso Mangoes",
+      description: "Premium Alphonso mangoes from Ratnagiri. Sweet and aromatic.",
+      currentPrice: "285.00",
+      percentChange: "18.50",
+      image: "/images/products/mangoes.jpg",
+      quantityKg: 320,
+      harvestTime: "2025-11-17T07:00:00Z",
+      farmId: "farm-2",
+      sentiment: "High",
+      volatility: "High",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 240.5 },
+        { timestamp: "2025-11-15", price: 250 },
+        { timestamp: "2025-11-16", price: 260 },
+        { timestamp: "2025-11-17", price: 270 },
+        { timestamp: "2025-11-18", price: 275 },
+        { timestamp: "2025-11-19", price: 280 },
+        { timestamp: "2025-11-20", price: 285 }
+      ]
+    },
+    {
+      id: "prod-12",
+      name: "Bananas (Robusta)",
+      description: "Fresh robusta bananas. Perfect ripeness for immediate consumption.",
+      currentPrice: "42.00",
+      percentChange: "5.00",
+      image: "/images/products/bananas.jpg",
+      quantityKg: 680,
+      harvestTime: "2025-11-19T06:00:00Z",
+      farmId: "farm-8",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 40 },
+        { timestamp: "2025-11-15", price: 40 },
+        { timestamp: "2025-11-16", price: 41 },
+        { timestamp: "2025-11-17", price: 41 },
+        { timestamp: "2025-11-18", price: 41.5 },
+        { timestamp: "2025-11-19", price: 42 },
+        { timestamp: "2025-11-20", price: 42 }
+      ]
+    },
+    {
+      id: "prod-13",
+      name: "Organic Apples",
+      description: "Crisp Himalayan apples. Naturally sweet with perfect crunch.",
+      currentPrice: "145.00",
+      percentChange: "7.80",
+      image: "/images/products/apples.jpg",
+      quantityKg: 425,
+      harvestTime: "2025-11-16T08:00:00Z",
+      farmId: "farm-7",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 134.5 },
+        { timestamp: "2025-11-15", price: 137 },
+        { timestamp: "2025-11-16", price: 140 },
+        { timestamp: "2025-11-17", price: 142 },
+        { timestamp: "2025-11-18", price: 143 },
+        { timestamp: "2025-11-19", price: 144 },
+        { timestamp: "2025-11-20", price: 145 }
+      ]
+    },
+    {
+      id: "prod-14",
+      name: "Pomegranates",
+      description: "Juicy pomegranates packed with antioxidants. Premium quality.",
+      currentPrice: "165.00",
+      percentChange: "10.50",
+      image: "/images/products/pomegranates.jpg",
+      quantityKg: 290,
+      harvestTime: "2025-11-18T06:30:00Z",
+      farmId: "farm-2",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 149.3 },
+        { timestamp: "2025-11-15", price: 153 },
+        { timestamp: "2025-11-16", price: 157 },
+        { timestamp: "2025-11-17", price: 160 },
+        { timestamp: "2025-11-18", price: 162 },
+        { timestamp: "2025-11-19", price: 164 },
+        { timestamp: "2025-11-20", price: 165 }
+      ]
+    },
+    {
+      id: "prod-15",
+      name: "Guavas",
+      description: "Fresh and aromatic guavas. Rich in vitamin C.",
+      currentPrice: "55.00",
+      percentChange: "3.80",
+      image: "/images/products/guavas.jpg",
+      quantityKg: 385,
+      harvestTime: "2025-11-19T07:00:00Z",
+      farmId: "farm-8",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 53 },
+        { timestamp: "2025-11-15", price: 53 },
+        { timestamp: "2025-11-16", price: 54 },
+        { timestamp: "2025-11-17", price: 54 },
+        { timestamp: "2025-11-18", price: 54.5 },
+        { timestamp: "2025-11-19", price: 55 },
+        { timestamp: "2025-11-20", price: 55 }
+      ]
+    },
+    {
+      id: "prod-16",
+      name: "Papayas",
+      description: "Sweet and ripe papayas. Perfect for breakfast and desserts.",
+      currentPrice: "48.00",
+      percentChange: "6.70",
+      image: "/images/products/papayas.jpg",
+      quantityKg: 440,
+      harvestTime: "2025-11-18T06:00:00Z",
+      farmId: "farm-2",
+      sentiment: "Medium",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 45 },
+        { timestamp: "2025-11-15", price: 45.5 },
+        { timestamp: "2025-11-16", price: 46 },
+        { timestamp: "2025-11-17", price: 46.5 },
+        { timestamp: "2025-11-18", price: 47 },
+        { timestamp: "2025-11-19", price: 47.5 },
+        { timestamp: "2025-11-20", price: 48 }
+      ]
+    },
+    {
+      id: "prod-17",
+      name: "Grapes (Green)",
+      description: "Seedless green grapes. Sweet and refreshing.",
+      currentPrice: "125.00",
+      percentChange: "8.70",
+      image: "/images/products/grapes.jpg",
+      quantityKg: 215,
+      harvestTime: "2025-11-17T07:30:00Z",
+      farmId: "farm-2",
+      sentiment: "High",
+      volatility: "Medium",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 115 },
+        { timestamp: "2025-11-15", price: 117 },
+        { timestamp: "2025-11-16", price: 119 },
+        { timestamp: "2025-11-17", price: 121 },
+        { timestamp: "2025-11-18", price: 123 },
+        { timestamp: "2025-11-19", price: 124 },
+        { timestamp: "2025-11-20", price: 125 }
+      ]
+    },
+    {
+      id: "prod-18",
+      name: "Watermelons",
+      description: "Juicy and sweet watermelons. Perfect for summer.",
+      currentPrice: "24.00",
+      percentChange: "4.30",
+      image: "/images/products/watermelons.jpg",
+      quantityKg: 950,
+      harvestTime: "2025-11-16T06:00:00Z",
+      farmId: "farm-8",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 23 },
+        { timestamp: "2025-11-15", price: 23 },
+        { timestamp: "2025-11-16", price: 23.5 },
+        { timestamp: "2025-11-17", price: 23.5 },
+        { timestamp: "2025-11-18", price: 24 },
+        { timestamp: "2025-11-19", price: 24 },
+        { timestamp: "2025-11-20", price: 24 }
+      ]
+    },
+    {
+      id: "prod-19",
+      name: "Basmati Rice",
+      description: "Premium aged basmati rice. Long grain and aromatic.",
+      currentPrice: "82.00",
+      percentChange: "-2.40",
+      image: "/images/products/basmati-rice.jpg",
+      quantityKg: 1200,
+      harvestTime: "2025-10-15T08:00:00Z",
+      farmId: "farm-5",
+      sentiment: "Medium",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 84 },
+        { timestamp: "2025-11-15", price: 84 },
+        { timestamp: "2025-11-16", price: 83.5 },
+        { timestamp: "2025-11-17", price: 83 },
+        { timestamp: "2025-11-18", price: 82.5 },
+        { timestamp: "2025-11-19", price: 82 },
+        { timestamp: "2025-11-20", price: 82 }
+      ]
+    },
+    {
+      id: "prod-20",
+      name: "Brown Rice",
+      description: "Organic brown rice. High in fiber and nutrients.",
+      currentPrice: "68.00",
+      percentChange: "1.50",
+      image: "/images/products/brown-rice.jpg",
+      quantityKg: 850,
+      harvestTime: "2025-10-20T08:00:00Z",
+      farmId: "farm-5",
+      sentiment: "Low",
+      volatility: "Low",
+      priceHistory: [
+        { timestamp: "2025-11-14", price: 67 },
+        { timestamp: "2025-11-15", price: 67 },
+        { timestamp: "2025-11-16", price: 67.5 },
+        { timestamp: "2025-11-17", price: 67.5 },
+        { timestamp: "2025-11-18", price: 68 },
+        { timestamp: "2025-11-19", price: 68 },
+        { timestamp: "2025-11-20", price: 68 }
+      ]
+    }
+  ],
+  orders: [
+    {
+      id: "order-1",
+      items: [
+        { produceId: "prod-1", produceName: "Organic Tomatoes", quantityKg: 10, pricePerKg: "45.00", image: "/images/products/tomatoes.jpg" },
+        { produceId: "prod-2", produceName: "Red Onions", quantityKg: 15, pricePerKg: "38.00", image: "/images/products/onions.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "123 MG Road, Bangalore, Karnataka - 560001",
+      paymentMethod: "UPI",
+      subtotal: "1020.00",
+      deliveryFee: "50.00",
+      platformFee: "25.00",
+      total: "1095.00",
+      createdAt: "2025-11-10T10:30:00Z",
+      estimatedDelivery: "2025-11-12T18:00:00Z"
+    },
+    {
+      id: "order-2",
+      items: [
+        { produceId: "prod-11", produceName: "Alphonso Mangoes", quantityKg: 5, pricePerKg: "285.00", image: "/images/products/mangoes.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "45 Park Street, Mumbai, Maharashtra - 400001",
+      paymentMethod: "Card",
+      subtotal: "1425.00",
+      deliveryFee: "75.00",
+      platformFee: "35.00",
+      total: "1535.00",
+      createdAt: "2025-11-08T14:20:00Z",
+      estimatedDelivery: "2025-11-10T16:00:00Z"
+    },
+    {
+      id: "order-3",
+      items: [
+        { produceId: "prod-3", produceName: "Potatoes", quantityKg: 25, pricePerKg: "28.00", image: "/images/products/potatoes.jpg" },
+        { produceId: "prod-10", produceName: "Cucumber", quantityKg: 10, pricePerKg: "32.00", image: "/images/products/cucumber.jpg" }
+      ],
+      status: "delivery",
+      deliveryAddress: "78 Civil Lines, Delhi - 110054",
+      paymentMethod: "UPI",
+      subtotal: "1020.00",
+      deliveryFee: "60.00",
+      platformFee: "30.00",
+      total: "1110.00",
+      createdAt: "2025-11-18T09:15:00Z",
+      estimatedDelivery: "2025-11-21T17:00:00Z"
+    },
+    {
+      id: "order-4",
+      items: [
+        { produceId: "prod-13", produceName: "Organic Apples", quantityKg: 8, pricePerKg: "145.00", image: "/images/products/apples.jpg" }
+      ],
+      status: "packed",
+      deliveryAddress: "12 Residency Road, Pune, Maharashtra - 411001",
+      paymentMethod: "Net Banking",
+      subtotal: "1160.00",
+      deliveryFee: "55.00",
+      platformFee: "30.00",
+      total: "1245.00",
+      createdAt: "2025-11-19T11:45:00Z",
+      estimatedDelivery: "2025-11-22T18:00:00Z"
+    },
+    {
+      id: "order-5",
+      items: [
+        { produceId: "prod-5", produceName: "Baby Spinach", quantityKg: 3, pricePerKg: "95.00", image: "/images/products/spinach.jpg" },
+        { produceId: "prod-8", produceName: "Organic Lettuce", quantityKg: 2, pricePerKg: "78.00", image: "/images/products/lettuce.jpg" }
+      ],
+      status: "harvest",
+      deliveryAddress: "56 Sector 17, Chandigarh - 160017",
+      paymentMethod: "UPI",
+      subtotal: "441.00",
+      deliveryFee: "40.00",
+      platformFee: "20.00",
+      total: "501.00",
+      createdAt: "2025-11-20T08:30:00Z",
+      estimatedDelivery: "2025-11-23T16:00:00Z"
+    },
+    {
+      id: "order-6",
+      items: [
+        { produceId: "prod-19", produceName: "Basmati Rice", quantityKg: 50, pricePerKg: "82.00", image: "/images/products/basmati-rice.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "89 Anna Salai, Chennai, Tamil Nadu - 600002",
+      paymentMethod: "Card",
+      subtotal: "4100.00",
+      deliveryFee: "100.00",
+      platformFee: "100.00",
+      total: "4300.00",
+      createdAt: "2025-11-05T13:00:00Z",
+      estimatedDelivery: "2025-11-08T18:00:00Z"
+    },
+    {
+      id: "order-7",
+      items: [
+        { produceId: "prod-4", produceName: "Fresh Carrots", quantityKg: 12, pricePerKg: "42.00", image: "/images/products/carrots.jpg" },
+        { produceId: "prod-7", produceName: "Cauliflower", quantityKg: 8, pricePerKg: "35.00", image: "/images/products/cauliflower.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "34 Camac Street, Kolkata, West Bengal - 700017",
+      paymentMethod: "UPI",
+      subtotal: "784.00",
+      deliveryFee: "50.00",
+      platformFee: "25.00",
+      total: "859.00",
+      createdAt: "2025-11-12T10:00:00Z",
+      estimatedDelivery: "2025-11-14T17:00:00Z"
+    },
+    {
+      id: "order-8",
+      items: [
+        { produceId: "prod-14", produceName: "Pomegranates", quantityKg: 6, pricePerKg: "165.00", image: "/images/products/pomegranates.jpg" }
+      ],
+      status: "listing",
+      deliveryAddress: "67 Connaught Place, New Delhi - 110001",
+      paymentMethod: "Card",
+      subtotal: "990.00",
+      deliveryFee: "60.00",
+      platformFee: "30.00",
+      total: "1080.00",
+      createdAt: "2025-11-20T15:30:00Z",
+      estimatedDelivery: "2025-11-24T18:00:00Z"
+    },
+    {
+      id: "order-9",
+      items: [
+        { produceId: "prod-6", produceName: "Green Capsicum", quantityKg: 5, pricePerKg: "68.00", image: "/images/products/capsicum.jpg" },
+        { produceId: "prod-9", produceName: "Broccoli", quantityKg: 4, pricePerKg: "72.00", image: "/images/products/broccoli.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "23 Banjara Hills, Hyderabad, Telangana - 500034",
+      paymentMethod: "Net Banking",
+      subtotal: "628.00",
+      deliveryFee: "45.00",
+      platformFee: "20.00",
+      total: "693.00",
+      createdAt: "2025-11-15T12:20:00Z",
+      estimatedDelivery: "2025-11-17T16:00:00Z"
+    },
+    {
+      id: "order-10",
+      items: [
+        { produceId: "prod-12", produceName: "Bananas (Robusta)", quantityKg: 20, pricePerKg: "42.00", image: "/images/products/bananas.jpg" }
+      ],
+      status: "delivered",
+      deliveryAddress: "101 Lake Road, Jaipur, Rajasthan - 302001",
+      paymentMethod: "UPI",
+      subtotal: "840.00",
+      deliveryFee: "50.00",
+      platformFee: "25.00",
+      total: "915.00",
+      createdAt: "2025-11-13T09:45:00Z",
+      estimatedDelivery: "2025-11-15T18:00:00Z"
+    }
+  ],
+  batches: [
+    {
+      id: "batch-1",
+      produceId: "prod-1",
+      farmId: "farm-1",
+      harvestDate: "2025-11-18",
+      quantity: 450,
+      qualityGrade: "A+",
+      moistureContent: "94%",
+      qcStatus: "Passed",
+      qcNotes: "Excellent color and firmness. No defects.",
+      storage: "Cold storage at 10\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-2",
+      produceId: "prod-2",
+      farmId: "farm-2",
+      harvestDate: "2025-11-17",
+      quantity: 620,
+      qualityGrade: "A",
+      moistureContent: "89%",
+      qcStatus: "Passed",
+      qcNotes: "Good size uniformity. Minor surface blemishes.",
+      storage: "Ambient storage with ventilation",
+      status: "active"
+    },
+    {
+      id: "batch-3",
+      produceId: "prod-3",
+      farmId: "farm-3",
+      harvestDate: "2025-11-15",
+      quantity: 890,
+      qualityGrade: "A",
+      moistureContent: "80%",
+      qcStatus: "Passed",
+      qcNotes: "Standard quality. Good for all purposes.",
+      storage: "Cool dark storage",
+      status: "active"
+    },
+    {
+      id: "batch-4",
+      produceId: "prod-11",
+      farmId: "farm-2",
+      harvestDate: "2025-11-17",
+      quantity: 320,
+      qualityGrade: "A+",
+      moistureContent: "85%",
+      qcStatus: "Passed",
+      qcNotes: "Premium grade. Perfect ripeness and aroma.",
+      storage: "Controlled atmosphere at 13\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-5",
+      produceId: "prod-13",
+      farmId: "farm-7",
+      harvestDate: "2025-11-16",
+      quantity: 425,
+      qualityGrade: "A+",
+      moistureContent: "84%",
+      qcStatus: "Passed",
+      qcNotes: "Crisp texture. Excellent sugar content.",
+      storage: "Cold storage at 2\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-6",
+      produceId: "prod-19",
+      farmId: "farm-5",
+      harvestDate: "2025-10-15",
+      quantity: 1200,
+      qualityGrade: "A+",
+      moistureContent: "12%",
+      qcStatus: "Passed",
+      qcNotes: "Aged 6 months. Perfect aroma development.",
+      storage: "Dry storage with humidity control",
+      status: "active"
+    },
+    {
+      id: "batch-7",
+      produceId: "prod-5",
+      farmId: "farm-6",
+      harvestDate: "2025-11-20",
+      quantity: 180,
+      qualityGrade: "A",
+      moistureContent: "92%",
+      qcStatus: "Passed",
+      qcNotes: "Tender leaves. No pest damage.",
+      storage: "Refrigerated at 4\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-8",
+      produceId: "prod-14",
+      farmId: "farm-2",
+      harvestDate: "2025-11-18",
+      quantity: 290,
+      qualityGrade: "A+",
+      moistureContent: "78%",
+      qcStatus: "Passed",
+      qcNotes: "Deep red arils. High antioxidant content.",
+      storage: "Cool storage at 5\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-9",
+      produceId: "prod-6",
+      farmId: "farm-2",
+      harvestDate: "2025-11-19",
+      quantity: 275,
+      qualityGrade: "A",
+      moistureContent: "93%",
+      qcStatus: "Passed",
+      qcNotes: "Firm and glossy. Good shelf life.",
+      storage: "Refrigerated at 8\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-10",
+      produceId: "prod-18",
+      farmId: "farm-8",
+      harvestDate: "2025-11-16",
+      quantity: 950,
+      qualityGrade: "A",
+      moistureContent: "92%",
+      qcStatus: "Passed",
+      qcNotes: "Sweet and juicy. Good sugar brix level.",
+      storage: "Ambient storage",
+      status: "active"
+    },
+    {
+      id: "batch-11",
+      produceId: "prod-4",
+      farmId: "farm-1",
+      harvestDate: "2025-11-19",
+      quantity: 340,
+      qualityGrade: "A+",
+      moistureContent: "88%",
+      qcStatus: "Passed",
+      qcNotes: "Bright orange color. High beta-carotene.",
+      storage: "Cold storage at 4\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-12",
+      produceId: "prod-20",
+      farmId: "farm-5",
+      harvestDate: "2025-10-20",
+      quantity: 850,
+      qualityGrade: "A",
+      moistureContent: "13%",
+      qcStatus: "Passed",
+      qcNotes: "Intact bran layer. High fiber content.",
+      storage: "Dry storage",
+      status: "active"
+    },
+    {
+      id: "batch-13",
+      produceId: "prod-8",
+      farmId: "farm-1",
+      harvestDate: "2025-11-20",
+      quantity: 145,
+      qualityGrade: "A+",
+      moistureContent: "95%",
+      qcStatus: "Passed",
+      qcNotes: "Crisp and fresh. Perfect for salads.",
+      storage: "Refrigerated at 2\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-14",
+      produceId: "prod-9",
+      farmId: "farm-6",
+      harvestDate: "2025-11-19",
+      quantity: 230,
+      qualityGrade: "A",
+      moistureContent: "90%",
+      qcStatus: "Passed",
+      qcNotes: "Tight florets. Good color retention.",
+      storage: "Refrigerated at 4\xB0C",
+      status: "active"
+    },
+    {
+      id: "batch-15",
+      produceId: "prod-7",
+      farmId: "farm-3",
+      harvestDate: "2025-11-18",
+      quantity: 420,
+      qualityGrade: "A",
+      moistureContent: "92%",
+      qcStatus: "Passed",
+      qcNotes: "White and compact heads. No discoloration.",
+      storage: "Cold storage at 6\xB0C",
+      status: "active"
+    }
+  ]
+};
+
+// server/storage.ts
 var MemStorage = class {
   users = /* @__PURE__ */ new Map();
   produce = /* @__PURE__ */ new Map();
@@ -188,45 +1102,30 @@ var MemStorage = class {
   // Seed / initial data
   // -------------------------
   initializeMockData() {
-    const farms2 = [
-      { name: "Green Valley Farms", rating: "4.8", location: "Punjab, India", avatar: "https://api.dicebear.com/7.x/initials/svg?seed=GV" },
-      { name: "Sunshine Organics", rating: "4.9", location: "Maharashtra, India", avatar: "https://api.dicebear.com/7.x/initials/svg?seed=SO" },
-      { name: "Fresh Harvest Co.", rating: "4.7", location: "Karnataka, India", avatar: "https://api.dicebear.com/7.x/initials/svg?seed=FH" },
-      { name: "Natural Farms Ltd.", rating: "4.6", location: "Tamil Nadu, India", avatar: "https://api.dicebear.com/7.x/initials/svg?seed=NF" }
-    ];
-    const farmIds = farms2.map((f) => {
-      const id = randomUUID();
-      this.farms.set(id, { ...f, id });
-      return id;
-    });
-    const produceSeed = [
-      { id: "tomato-batch-a", name: "Tomato Batch A", description: "Fresh red tomatoes, perfect for salads and cooking. Harvested daily.", basePrice: 22, volatility: 0.02, qty: 128, farmId: farmIds[0], image: "/images/tomato-batch-a.png", tags: ["fresh", "vegetables", "organic"] },
-      { id: "onion-premium", name: "Onion Premium", description: "Sweet onions with perfect texture. Great for all cooking methods.", basePrice: 38, volatility: 0.015, qty: 95, farmId: farmIds[1], image: "/images/onion-premium.png", tags: ["fresh", "premium", "vegetables"] },
-      { id: "potato-fresh", name: "Potato Fresh", description: "High-quality potatoes ideal for frying, boiling, and baking.", basePrice: 29, volatility: 0.01, qty: 200, farmId: farmIds[0], image: "/images/potato-fresh.png", tags: ["fresh", "staple", "bulk"] },
-      { id: "carrot-organic", name: "Carrot Organic", description: "Organic carrots packed with nutrients. Perfect for salads.", basePrice: 45, volatility: 0.025, qty: 75, farmId: farmIds[2], image: "/images/carrot-organic.png", tags: ["organic", "vegetables", "healthy"] },
-      { id: "bell-pepper-green", name: "Bell Pepper Green", description: "Crisp green bell peppers with excellent flavor profile.", basePrice: 65, volatility: 0.03, qty: 60, farmId: farmIds[1], image: "/images/bell-pepper-green.png", tags: ["fresh", "premium", "vegetables"] },
-      { id: "eggplant-premium", name: "Eggplant Premium", description: "Purple eggplants with smooth skin. Premium quality.", basePrice: 52, volatility: 0.02, qty: 85, farmId: farmIds[3], image: "/images/eggplant-premium.png", tags: ["fresh", "premium", "organic"] },
-      { id: "cucumber-fresh", name: "Cucumber Fresh", description: "Crisp and refreshing cucumbers. Picked at peak ripeness.", basePrice: 35, volatility: 0.015, qty: 110, farmId: farmIds[2], image: "/images/cucumber-fresh.png", tags: ["fresh", "vegetables", "healthy"] },
-      { id: "spinach-organic", name: "Spinach Organic", description: "Organic spinach leaves. Rich in iron and nutrients.", basePrice: 48, volatility: 0.035, qty: 45, farmId: farmIds[3], image: "/images/spinach-organic.png", tags: ["organic", "leafy", "healthy"] }
-    ];
-    for (const p of produceSeed) {
-      const priceHistory = this.generatePriceHistory(p.basePrice, p.volatility);
-      const basePrice = Number(p.basePrice);
-      const produce2 = {
-        id: p.id,
-        name: p.name,
-        description: p.description,
-        currentPrice: basePrice.toString(),
-        percentChange: (Math.random() * 2 - 1).toFixed(2),
-        image: p.image,
-        quantityKg: p.qty,
-        harvestTime: new Date(Date.now() + Math.floor(Math.random() * 12 + 3) * 36e5),
-        farmId: p.farmId,
-        sentiment: "Medium",
-        volatility: "Medium",
-        priceHistory
-      };
-      this.produce.set(p.id, produce2);
+    for (const farm of seed_default.farms) {
+      this.farms.set(farm.id, {
+        id: farm.id,
+        name: farm.name,
+        rating: farm.rating,
+        location: farm.location,
+        avatar: farm.avatar
+      });
+    }
+    for (const product of seed_default.products) {
+      this.produce.set(product.id, {
+        id: product.id,
+        name: product.name,
+        description: product.description,
+        currentPrice: product.currentPrice,
+        percentChange: product.percentChange,
+        image: product.image,
+        quantityKg: product.quantityKg,
+        harvestTime: new Date(product.harvestTime),
+        farmId: product.farmId,
+        sentiment: product.sentiment,
+        volatility: product.volatility,
+        priceHistory: product.priceHistory
+      });
     }
   }
 };
@@ -523,6 +1422,15 @@ async function registerRoutes(app2) {
       res.status(500).json({ error: "Failed to fetch produce" });
     }
   });
+  app2.get("/api/farms", async (req, res) => {
+    try {
+      const farms2 = await storage.getAllFarms();
+      res.json(farms2);
+    } catch (error) {
+      console.error("Error fetching farms:", error);
+      res.status(500).json({ error: "Failed to fetch farms" });
+    }
+  });
   app2.get("/api/farms/:id", async (req, res) => {
     try {
       const farm = await storage.getFarmById(req.params.id);
@@ -638,6 +1546,34 @@ async function registerRoutes(app2) {
     } catch (error) {
       console.error("Error fetching order:", error);
       res.status(500).json({ error: "Failed to fetch order" });
+    }
+  });
+  app2.get("/api/batches", async (req, res) => {
+    try {
+      res.json(seed_default.batches);
+    } catch (error) {
+      console.error("Error fetching batches:", error);
+      res.status(500).json({ error: "Failed to fetch batches" });
+    }
+  });
+  app2.get("/api/batches/:id", async (req, res) => {
+    try {
+      const batch = seed_default.batches.find((b) => b.id === req.params.id);
+      if (!batch) {
+        return res.status(404).json({ error: "Batch not found" });
+      }
+      res.json(batch);
+    } catch (error) {
+      console.error("Error fetching batch:", error);
+      res.status(500).json({ error: "Failed to fetch batch" });
+    }
+  });
+  app2.get("/api/orders/demo", async (req, res) => {
+    try {
+      res.json(seed_default.orders);
+    } catch (error) {
+      console.error("Error fetching demo orders:", error);
+      res.status(500).json({ error: "Failed to fetch demo orders" });
     }
   });
   const httpServer = createServer(app2);

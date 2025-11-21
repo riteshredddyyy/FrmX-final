@@ -1,13 +1,17 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShoppingCart, TrendingUp, TrendingDown } from "lucide-react";
+import { X, ShoppingCart, TrendingUp, TrendingDown, Minus, Plus, Eye } from "lucide-react";
 import type { Produce } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SPACING, GRADIENTS, ANIMATION, COLOR_PALETTE } from "@/lib/designSystem";
 import { Sparkline } from "@/components/Sparkline";
-import { Link } from "wouter";
-import { useEffect, useRef } from "react";
+import { Link, useLocation } from "wouter";
+import { useEffect, useRef, useState } from "react";
+import { useCart } from "@/context/CartContext";
+import { useBuyerContext } from "@/context/BuyerContext";
+import { useToast } from "@/hooks/use-toast";
+import { resolveProductImage } from "@/lib/resolveProductImage";
 
 interface ProductQuickViewProps {
   product: Produce | null;
@@ -18,6 +22,18 @@ interface ProductQuickViewProps {
 
 export default function ProductQuickView({ product, isOpen, onClose, onAddToCart }: ProductQuickViewProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const [, navigate] = useLocation();
+  const { addToCart } = useCart();
+  const { buyerType } = useBuyerContext();
+  const { toast } = useToast();
+  const [quantity, setQuantity] = useState(1);
+
+  // Reset quantity when modal opens
+  useEffect(() => {
+    if (isOpen && product) {
+      setQuantity(1);
+    }
+  }, [isOpen, product]);
 
   // Focus trapping
   useEffect(() => {
@@ -104,7 +120,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onAddToCart
                   {/* Left: Image */}
                     <div className="relative bg-gradient-to-br from-slate-50 to-slate-100 aspect-square md:aspect-auto">
                     <img
-                      src={product.image}
+                      src={resolveProductImage(product.image)}
                       alt={`${product.name} - Fresh produce available for purchase`}
                       className="w-full h-full object-cover"
                     />
@@ -186,32 +202,90 @@ export default function ProductQuickView({ product, isOpen, onClose, onAddToCart
                       </div>
                     </div>
 
+                    {/* Quantity Selector */}
+                    <div className="mb-4">
+                      <label className="text-sm font-semibold text-neutral-700 mb-2 block">Quantity (kg)</label>
+                      <div className="flex items-center gap-3">
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                          disabled={quantity <= 1}
+                          className="h-10 w-10"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </Button>
+                        <input
+                          type="number"
+                          value={quantity}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value) || 1;
+                            const maxAllowed = buyerType === "retail" ? Math.min(50, product.quantityKg) : product.quantityKg;
+                            setQuantity(Math.max(1, Math.min(val, maxAllowed)));
+                          }}
+                          className="w-20 h-10 text-center border border-slate-300 rounded-md font-semibold text-slate-900"
+                        />
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          onClick={() => {
+                            const maxAllowed = buyerType === "retail" ? Math.min(50, product.quantityKg) : product.quantityKg;
+                            setQuantity(Math.min(quantity + 1, maxAllowed));
+                          }}
+                          disabled={quantity >= (buyerType === "retail" ? Math.min(50, product.quantityKg) : product.quantityKg)}
+                          className="h-10 w-10"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      {buyerType === "retail" && quantity >= 50 && (
+                        <p className="text-xs text-amber-600 mt-1">Retail buyers limited to 50 kg per product</p>
+                      )}
+                      {quantity > product.quantityKg && (
+                        <p className="text-xs text-red-600 mt-1">Only {product.quantityKg} kg available</p>
+                      )}
+                    </div>
+
                     {/* Actions */}
                     <div className="mt-auto pt-6 space-y-3">
                       <Button
-                        onClick={() => {
-                          onAddToCart?.(product);
-                          onClose();
+                        onClick={async () => {
+                          try {
+                            await addToCart({
+                              productId: product.id,
+                              name: product.name,
+                              pricePerKg: parseFloat(product.currentPrice),
+                              quantityKg: quantity,
+                              maxAvailableKg: product.quantityKg,
+                              image: product.image,
+                            });
+                            onClose();
+                          } catch (error) {
+                            console.error("Failed to add to cart:", error);
+                          }
                         }}
+                        disabled={quantity > product.quantityKg || quantity <= 0}
                         className="w-full h-12 text-base font-semibold gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
                         style={{
                           background: COLOR_PALETTE.BRAND_GREEN,
                         }}
-                        aria-label={`Add ${product.name} to cart`}
+                        aria-label={`Add ${quantity} kg of ${product.name} to cart`}
                       >
                         <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                        Add to Cart
+                        Add to Cart • ₹{(parseFloat(product.currentPrice) * quantity).toFixed(0)}
                       </Button>
-                      <Link href={`/produce/${product.id}`}>
-                        <Button
-                          variant="outline"
-                          className="w-full h-12 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                          onClick={onClose}
-                          aria-label={`View full details for ${product.name}`}
-                        >
-                          View Full Details
-                        </Button>
-                      </Link>
+                      <Button
+                        variant="outline"
+                        className="w-full h-12 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                        onClick={() => {
+                          navigate(`/produce/${product.id}`);
+                          onClose();
+                        }}
+                        aria-label={`View full details for ${product.name}`}
+                      >
+                        <Eye className="w-5 h-5 mr-2" />
+                        View Full Product
+                      </Button>
                     </div>
                   </div>
                 </div>

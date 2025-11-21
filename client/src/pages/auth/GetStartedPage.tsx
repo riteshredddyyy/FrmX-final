@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useBuyerContext } from "@/context/BuyerContext";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import type { LoginResponse } from "@/types/auth";
 export default function GetStartedPage() {
   const [, navigate] = useLocation();
   const { setUser } = useAuth();
+  const { setBuyerType } = useBuyerContext();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -21,6 +23,7 @@ export default function GetStartedPage() {
     email: "",
     password: "",
     confirmPassword: "",
+    buyerType: "" as "retail" | "bulk" | "",
   });
 
   const signupMutation = useMutation({
@@ -33,6 +36,7 @@ export default function GetStartedPage() {
           email: data.email,
           password: data.password,
           role: "buyer", // Default role for public signup
+          buyerType: data.buyerType || "retail", // Include buyer type
         }),
       });
 
@@ -54,20 +58,25 @@ export default function GetStartedPage() {
         expiresAt,
       });
 
+      // Set buyer type in context
+      if (data.buyerType) {
+        setBuyerType(data.buyerType as "retail" | "bulk");
+      }
+
       toast({
         title: "Account created",
         description: `Welcome to FrmX, ${data.name}!`,
       });
 
-      // Redirect based on role
+      // Redirect based on role and buyer type
       if (data.role === "admin") {
         navigate("/admin/dashboard");
       } else if (data.role === "farmer") {
         navigate("/farmer/dashboard");
       } else if (data.role === "buyer") {
-        navigate(data.buyerType === "bulk" ? "/bulk/market" : "/marketplace");
+        navigate(data.buyerType === "bulk" ? "/bulk" : "/home");
       } else {
-        navigate("/marketplace");
+        navigate("/home");
       }
     },
     onError: (error) => {
@@ -91,6 +100,15 @@ export default function GetStartedPage() {
       toast({
         title: "Validation error",
         description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.buyerType) {
+      toast({
+        title: "Validation error",
+        description: "Please select a buyer type",
         variant: "destructive",
       });
       return;
@@ -224,6 +242,52 @@ export default function GetStartedPage() {
                 className="h-11 rounded-lg border-slate-300 focus:border-emerald-500 focus:ring-emerald-500"
                 required
               />
+            </div>
+
+            {/* Buyer Type Selection */}
+            <div className="space-y-3">
+              <Label className="text-slate-700 font-medium">
+                Buyer Type
+              </Label>
+              <div className="space-y-3">
+                {/* Retail Buyer Option */}
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="buyerType"
+                    value="retail"
+                    checked={formData.buyerType === "retail"}
+                    onChange={(e) => handleChange("buyerType", e.target.value)}
+                    className="mt-1 h-4 w-4 text-emerald-600 border-slate-300 focus:ring-emerald-500"
+                    required
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-medium text-slate-900">Retail Buyer</div>
+                    <div className="text-sm text-slate-500">
+                      For normal buyers purchasing small quantities with a simple checkout.
+                    </div>
+                  </div>
+                </label>
+
+                {/* Bulk Buyer Option */}
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="buyerType"
+                    value="bulk"
+                    checked={formData.buyerType === "bulk"}
+                    onChange={(e) => handleChange("buyerType", e.target.value)}
+                    className="mt-1 h-4 w-4 text-emerald-600 border-slate-300 focus:ring-emerald-500"
+                    required
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-medium text-slate-900">Bulk Buyer</div>
+                    <div className="text-sm text-slate-500">
+                      For buyers purchasing large quantities with volume pricing and RFQ tools.
+                    </div>
+                  </div>
+                </label>
+              </div>
             </div>
 
             <motion.div

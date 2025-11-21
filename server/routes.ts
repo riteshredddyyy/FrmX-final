@@ -147,7 +147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Signup endpoint
   app.post("/api/auth/signup", async (req, res) => {
     try {
-      const { email, password, name, role } = req.body;
+      const { email, password, name, role, buyerType } = req.body;
 
       if (!email || !password || !name || !role) {
         return res.status(400).json({ message: "All fields required" });
@@ -165,13 +165,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(409).json({ message: "Email already registered" });
       }
 
+      // Set default buyerType for buyers if not provided
+      const finalBuyerType = role === "buyer" ? (buyerType || "retail") : undefined;
+
       // Create new user (in-memory for demo)
       const userId = `user-${Date.now()}`;
       demoUsers[email] = {
         id: userId,
         password,
         name,
-        role
+        role,
+        buyerType: finalBuyerType
       };
 
       const token = generateToken(userId, role);
@@ -181,6 +185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: userId,
         name,
         role,
+        buyerType: finalBuyerType,
         token,
         expiresAt
       });
@@ -451,6 +456,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to fetch demo orders" });
     }
   });
+
+  // ============================================================================
+  // CHECKOUT & ORDER ROUTES
+  // ============================================================================
+  
+  // Global revenue tracker and order storage
+  let totalRevenue = 0;
+  const orders: any[] = [];
+
+  // POST /api/checkout - Process checkout, create order, update inventory & revenue
+  app.post("/api/checkout", async (req, res) => {
+    try {
+      const { items, address, paymentInfo, buyerType } = req.body;
+
+      if (!items || items.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      if (!address || !address.fullName || !address.phone || !address.addressLine1) {
+        return res.status(400).json({ message: "Complete delivery address required" });
+      }
+
+      // Get current produce data
+      const produce = await storage.getAllProduce();
+      const updatedStocks: any[] = [];
+      let orderTotal = 0;
+
+      // Validate stock and calculate total
+      for (const cartItem of items) {
+        const product = produce.find(p => p.id === cartItem.productId);
+        
+        if (!product) {
+          return res.status(404).json({ message: `Product ${cartItem.productId} not found` });
+        }
+
+        const availableQty = Number(product.quantityKg) || 0;
+        
+        if (cartItem.quantityKg > availableQty) {
+          return res.status(400).json({ 
+            message: `Insufficient stock for ${product.name}. Available: ${availableQty} kg` 
+          });
+        }
+
+        // Validate buyer type limits
+        if (buyerType === "retail" && cartItem.quantityKg > 50) {
+          return res.status(400).json({ 
+            message: `Retail buyers cannot order more than 50 kg of ${product.name}` 
+          });
+        }
+
+        orderTotal += cartItem.pricePerKg * cartItem.quantityKg;
+
+        // Prepare stock update
+        const newQty = availableQty - cartItem.quantityKg;
+        updatedStocks.push({
+          productId: product.id,
+          newQty: Math.max(0, newQty),
+          productName: product.name
+        });
+      }
+
+      // Add delivery and platform fees
+      const deliveryFee = orderTotal > 500 ? 0 : 50;
+      const platformFee = orderTotal * 0.02;
+      const grandTotal = orderTotal + deliveryFee + platformFee;
+
+      // Create order
+      const orderId = `order-${Date.now()}`;
+      const orderDate = new Date().toISOString();
+      const estimatedDelivery = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(); // 5 days
+
+      const order = {
+        id: orderId,
+        orderDate,
+        status: "pending",
+        items: items.map((item: any) => ({
+          productId: item.productId,
+          name: item.name,
+          quantityKg: item.quantityKg,
+          pricePerKg: item.pricePerKg,
+          image: item.image
+        })),
+        total: grandTotal,
+        deliveryAddress: address,
+        paymentMethod: paymentInfo.method || "cod",
+        estimatedDelivery
+      };
+
+      // Store order
+      orders.push(order);
+
+      // Update inventory for each product
+      for (const update of updatedStocks) {
+        await storage.updateProduceQuantity(update.productId.toString(), update.newQty);
+      }
+
+      // Update revenue
+      totalRevenue += grandTotal;
+
+      console.log(`✅ Order ${orderId} created. Total: ₹${grandTotal.toFixed(2)}. New revenue: ₹${totalRevenue.toFixed(2)}`);
+
+      res.json({
+        orderId,
+        updatedStocks,
+        order
+      });
+    } catch (error) {
+      console.error("Error during checkout:", error);
+      res.status(500).json({ message: "Checkout failed" });
+    }
+  });
+
+  // GET /api/orders/:id - Get order by ID
+  app.get("/api/orders/:id", async (req, res) => {
+    try {
+      const order = orders.find(o => o.id === req.params.id);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      res.json(order);
+    } catch (error) {
+      console.error("Error fetching order:", error);
+      res.status(500).json({ message: "Failed to fetch order" });
+    }
+  });
+
+  // GET /api/revenue - Get total revenue
+  app.get("/api/revenue", async (req, res) => {
+    try {
+      res.json({ totalRevenue, orderCount: orders.length });
+    } catch (error) {
+      console.error("Error fetching revenue:", error);
+      res.status(500).json({ message: "Failed to fetch revenue" });
+    }
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;

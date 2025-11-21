@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PriceChart } from "@/components/PriceChart";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useLocation } from "wouter";
+import { useCart } from "@/context/CartContext";
+import { useBuyerContext } from "@/context/BuyerContext";
 import type { Produce, Farm, InsertCartItem } from "@shared/schema";
 import { Clock, MapPin, Star, TrendingUp, TrendingDown, CheckCircle, Truck, Package, Minus, Plus, Heart, Share2 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
@@ -22,9 +24,16 @@ export default function ProduceDetail() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { addToCart } = useCart();
+  const { buyerType } = useBuyerContext();
   const [quantity, setQuantity] = useState(1);
   const [chartPeriod, setChartPeriod] = useState<"24h" | "7d" | "30d">("24h");
   const [isFavorited, setIsFavorited] = useState(false);
+
+  // Scroll to top when component mounts or ID changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [id]);
 
   const { data: produce, isLoading } = useQuery<Produce>({
     queryKey: ["/api/produce", id],
@@ -42,33 +51,30 @@ export default function ProduceDetail() {
     enabled: !!produce?.farmId,
   });
 
-  const addToCartMutation = useMutation({
-    mutationFn: async () => {
-      if (!produce) throw new Error("Produce not found");
-      
-      const cartItem: InsertCartItem = {
-        produceId: produce.id,
+  const handleAddToCart = async () => {
+    if (!produce) return;
+    
+    try {
+      await addToCart({
+        productId: produce.id,
+        name: produce.name,
+        pricePerKg: parseFloat(produce.currentPrice),
         quantityKg: quantity,
-        pricePerKg: String(Number(produce.currentPrice || 0)),
-      };
-      return apiRequest("POST", "/api/cart", cartItem);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-      toast({
-        title: "Added to cart",
-        description: `${quantity} kg added to your cart`,
+        maxAvailableKg: produce.quantityKg,
+        image: produce.image,
       });
-      setLocation(ROUTES.CART);
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add item to cart",
-        variant: "destructive",
-      });
-    },
-  });
+    } catch (error) {
+      // CartContext already shows toast for errors
+      console.error("Failed to add to cart:", error);
+    }
+  };
+
+  // Calculate max quantity based on buyer type and stock
+  const maxQuantity = buyerType === "retail" 
+    ? Math.min(50, produce?.quantityKg || 0)
+    : produce?.quantityKg || 0;
+  
+  const canAddToCart = produce && quantity > 0 && quantity <= maxQuantity;
 
   if (isLoading) {
     return (
@@ -294,13 +300,20 @@ export default function ProduceDetail() {
               </div>
 
               {/* CTA Button */}
+              {!canAddToCart && quantity > maxQuantity && (
+                <p className="text-sm text-red-600 mb-2 text-center">
+                  {buyerType === "retail" 
+                    ? `Retail buyers limited to ${maxQuantity} kg per product`
+                    : `Only ${maxQuantity} kg available in stock`}
+                </p>
+              )}
               <Button 
                 className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg shadow-sm hover:shadow-md transition-all mb-4"
-                onClick={() => addToCartMutation.mutate()}
-                disabled={addToCartMutation.isPending}
+                onClick={handleAddToCart}
+                disabled={!canAddToCart}
                 data-testid="button-add-to-cart"
               >
-                {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+                Add to Cart
               </Button>
 
               {/* Share Button */}

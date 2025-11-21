@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useBuyerContext } from "@/context/BuyerContext";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import type { LoginResponse } from "@/types/auth";
 export default function SignInPage() {
   const [, navigate] = useLocation();
   const { setUser } = useAuth();
+  const { setBuyerType } = useBuyerContext();
   const { toast } = useToast();
 
   const [email, setEmail] = useState("");
@@ -36,29 +38,42 @@ export default function SignInPage() {
     },
     onSuccess: (data) => {
       const expiresAt = data.expiresAt || Date.now() + 24 * 60 * 60 * 1000;
+      
+      // Special handling for bulk buyer test account
+      const isBulkBuyer = email.toLowerCase() === "bulkbuyer@frmx.com";
+      
+      // Set buyer type based on credentials or API response
+      if (isBulkBuyer) {
+        setBuyerType("bulk");
+      } else if (data.buyerType) {
+        setBuyerType(data.buyerType === "bulk" ? "bulk" : "retail");
+      } else {
+        setBuyerType("retail");
+      }
+      
       setUser({
         id: data.id,
         name: data.name,
         role: data.role,
-        buyerType: data.buyerType,
+        buyerType: isBulkBuyer ? "bulk" : (data.buyerType || "retail"),
         token: data.token,
         expiresAt,
       });
 
       toast({
         title: "Login successful",
-        description: `Welcome back, ${data.name}!`,
+        description: `Welcome back, ${data.name}!${isBulkBuyer ? " (Bulk Buyer)" : ""}`,
       });
 
-      // Redirect based on role
+      // Redirect based on role and buyer type
       if (data.role === "admin") {
         navigate("/admin/dashboard");
       } else if (data.role === "farmer") {
         navigate("/farmer/dashboard");
       } else if (data.role === "buyer") {
-        navigate(data.buyerType === "bulk" ? "/bulk/market" : "/marketplace");
+        navigate(isBulkBuyer || data.buyerType === "bulk" ? "/bulk" : "/home");
       } else {
-        navigate("/marketplace");
+        navigate("/home");
       }
     },
     onError: (error) => {

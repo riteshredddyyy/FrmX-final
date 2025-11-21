@@ -314,8 +314,6 @@ export default function AdminDashboard() {
               <EntityTable
                 data={data.orders || []}
                 columns={ordersColumns}
-                hoverable
-                striped
               />
             </div>
           </div>
@@ -356,8 +354,6 @@ export default function AdminDashboard() {
             <EntityTable
               data={data.batches || []}
               columns={batchesColumns}
-              hoverable
-              striped
             />
           </div>
       </motion.div>

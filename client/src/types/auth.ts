@@ -1,11 +1,11 @@
 export type UserRole = "admin" | "farmer" | "buyer";
-export type BuyerType = "small" | "bulk";
+export type BuyerType = "retail" | "bulk";
 
 export interface User {
   id: string;
   name: string;
   role: UserRole;
-  buyerType?: BuyerType; // Optional: defaults to "small" on backend
+  buyerType?: BuyerType; // Optional: defaults to "retail" on backend
   token: string;
   expiresAt?: number;
 }

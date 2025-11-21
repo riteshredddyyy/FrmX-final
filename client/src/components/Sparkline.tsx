@@ -168,7 +168,7 @@ export function Sparkline({
             }}
           >
             <div className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-lg whitespace-nowrap">
-              ₹{data[hoveredIndex].toFixed(2)}
+              ₹{Number(data[hoveredIndex]).toFixed(2)}
             </div>
           </motion.div>
         )}

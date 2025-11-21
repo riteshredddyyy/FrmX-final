@@ -1,9 +1,14 @@
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { BuyerProvider } from "@/context/BuyerContext";
+import { CartProvider } from "@/context/CartContext";
+import { BulkCartProvider } from "@/context/BulkCartContext";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { RequireGuest } from "@/components/RequireGuest";
+import { RequireBulk } from "@/components/RequireBulk";
 import { PublicLayout, BuyerLayout } from "@/components/layouts/RoleLayouts";
 import { AdminLayout } from "@/components/layouts/AdminLayout";
 import { FarmerLayout } from "@/components/layouts/FarmerLayout";
@@ -18,12 +23,16 @@ import GetStartedPage from "@/pages/auth/GetStartedPage";
 
 // Buyer pages
 import Listings from "@/pages/Listings";
-import ProduceDetail from "@/pages/ProduceDetail";
+import ProductDetailRouter from "@/pages/product/ProductDetailRouter";
 import Cart from "@/pages/Cart";
+import CartNew from "@/pages/CartNew";
 import Checkout from "@/pages/Checkout";
+import CheckoutNew from "@/pages/CheckoutNew";
 import OrderTracking from "@/pages/OrderTracking";
+import OrderTrackingNew from "@/pages/OrderTrackingNew";
 
 // Bulk Buyer pages
+import BulkHome from "@/pages/bulk/BulkHome";
 import BulkMarketplace from "@/pages/bulk/BulkMarketplace";
 import BulkProductDetail from "@/pages/bulk/BulkProductDetail";
 import BulkCart from "@/pages/bulk/BulkCart";
@@ -68,9 +77,11 @@ function Router() {
          =========================================== */}
       <Route path={ROUTES.PUBLIC.HOME}>
         {() => (
-          <PublicLayout>
-            <Home />
-          </PublicLayout>
+          <RequireGuest>
+            <PublicLayout>
+              <Home />
+            </PublicLayout>
+          </RequireGuest>
         )}
       </Route>
 
@@ -117,9 +128,15 @@ function Router() {
       <Route path="/produce/:id">
         {() => (
           <ProtectedRoute role="buyer">
-            <BuyerLayout>
-              <ProduceDetail />
-            </BuyerLayout>
+            <ProductDetailRouter />
+          </ProtectedRoute>
+        )}
+      </Route>
+
+      <Route path="/product/:id">
+        {() => (
+          <ProtectedRoute role="buyer">
+            <ProductDetailRouter />
           </ProtectedRoute>
         )}
       </Route>
@@ -127,9 +144,7 @@ function Router() {
       <Route path={ROUTES.CART}>
         {() => (
           <ProtectedRoute role="buyer">
-            <BuyerLayout>
-              <Cart />
-            </BuyerLayout>
+            <CartNew />
           </ProtectedRoute>
         )}
       </Route>
@@ -137,9 +152,15 @@ function Router() {
       <Route path={ROUTES.CHECKOUT}>
         {() => (
           <ProtectedRoute role="buyer">
-            <BuyerLayout>
-              <Checkout />
-            </BuyerLayout>
+            <CheckoutNew />
+          </ProtectedRoute>
+        )}
+      </Route>
+
+      <Route path="/orders/:id">
+        {() => (
+          <ProtectedRoute role="buyer">
+            <OrderTrackingNew />
           </ProtectedRoute>
         )}
       </Route>
@@ -147,8 +168,17 @@ function Router() {
       <Route path="/order/:id">
         {() => (
           <ProtectedRoute role="buyer">
+            <OrderTrackingNew />
+          </ProtectedRoute>
+        )}
+      </Route>
+
+      {/* /home route - redirects to marketplace for retail buyers */}
+      <Route path="/home">
+        {() => (
+          <ProtectedRoute role="buyer">
             <BuyerLayout>
-              <OrderTracking />
+              <Listings />
             </BuyerLayout>
           </ProtectedRoute>
         )}
@@ -157,9 +187,19 @@ function Router() {
       {/* ===========================================
           BULK BUYER ROUTES - Bulk buyer only
          =========================================== */}
+      <Route path="/bulk">
+        {() => (
+          <ProtectedRoute role="buyer" requireBulk>
+            <BulkLayout>
+              <BulkHome />
+            </BulkLayout>
+          </ProtectedRoute>
+        )}
+      </Route>
+
       <Route path={ROUTES.BULK_MARKET}>
         {() => (
-          <ProtectedRoute role="buyer" buyerType="bulk">
+          <ProtectedRoute role="buyer" requireBulk>
             <BulkLayout>
               <BulkMarketplace />
             </BulkLayout>
@@ -169,7 +209,7 @@ function Router() {
 
       <Route path="/bulk/product/:id">
         {() => (
-          <ProtectedRoute role="buyer" buyerType="bulk">
+          <ProtectedRoute role="buyer" requireBulk>
             <BulkLayout>
               <BulkProductDetail />
             </BulkLayout>
@@ -179,7 +219,7 @@ function Router() {
 
       <Route path={ROUTES.BULK_CART}>
         {() => (
-          <ProtectedRoute role="buyer" buyerType="bulk">
+          <ProtectedRoute role="buyer" requireBulk>
             <BulkLayout>
               <BulkCart />
             </BulkLayout>
@@ -189,7 +229,7 @@ function Router() {
 
       <Route path={ROUTES.BULK_CHECKOUT}>
         {() => (
-          <ProtectedRoute role="buyer" buyerType="bulk">
+          <ProtectedRoute role="buyer" requireBulk>
             <BulkLayout>
               <BulkCheckout />
             </BulkLayout>
@@ -199,7 +239,7 @@ function Router() {
 
       <Route path={ROUTES.BULK_DASHBOARD}>
         {() => (
-          <ProtectedRoute role="buyer" buyerType="bulk">
+          <ProtectedRoute role="buyer" requireBulk>
             <BulkLayout>
               <BulkDashboard />
             </BulkLayout>
@@ -372,10 +412,16 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <BuyerProvider>
+        <CartProvider>
+          <BulkCartProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Router />
+            </TooltipProvider>
+          </BulkCartProvider>
+        </CartProvider>
+      </BuyerProvider>
     </QueryClientProvider>
   );
 }

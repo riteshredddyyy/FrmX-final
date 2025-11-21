@@ -1,22 +1,24 @@
-import { ShoppingCart, Bell, MessageSquare, LogOut } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { ShoppingCart, Bell, MessageSquare, LogOut, Package } from "lucide-react";
+import { useLocation } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useBuyerContext } from "@/context/BuyerContext";
+import { useCart } from "@/context/CartContext";
+import { useBulkCart } from "@/context/BulkCartContext";
 import { motion } from "framer-motion";
-import type { CartItem } from "@shared/schema";
 
 export function Header() {
   const [location, navigate] = useLocation();
   const { user, logout } = useAuth();
-
-  const { data: cartItems = [] } = useQuery<CartItem[]>({
-    queryKey: ["/api/cart"],
-  });
-
-  const cartCount = cartItems.reduce((sum, item) => sum + item.quantityKg, 0);
+  const { buyerType, setBuyerType } = useBuyerContext();
+  const { itemCount: retailItemCount } = useCart();
+  const { itemCount: bulkItemCount } = useBulkCart();
+  
+  // Use the appropriate cart count based on buyer type
+  const itemCount = buyerType === "bulk" ? bulkItemCount : retailItemCount;
+  const cartUrl = buyerType === "bulk" ? "/bulk/cart" : "/cart";
 
   const isAdmin = location.startsWith("/admin");
   const isFarmer = location.startsWith("/farmer");
@@ -24,6 +26,22 @@ export function Header() {
   const handleLogout = () => {
     logout();
     navigate("/signin");
+  };
+
+  // Handle logo click - redirect based on auth and buyer type
+  const handleLogoClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    if (!user) {
+      // Not logged in - go to landing page
+      navigate("/");
+    } else if (buyerType === "bulk") {
+      // Logged in as bulk buyer - go to bulk home
+      navigate("/bulk");
+    } else {
+      // Logged in as retail buyer - go to retail home
+      navigate("/home");
+    }
   };
 
   return (
@@ -40,7 +58,7 @@ export function Header() {
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-14 h-full flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" data-testid="link-home">
+        <a href="/" onClick={handleLogoClick} data-testid="link-home">
           <motion.div 
             className="flex items-center gap-2 cursor-pointer select-none"
             whileHover={{ scale: 1.02 }}
@@ -48,7 +66,7 @@ export function Header() {
           >
             <BrandLogo size="xl" clickable={false} />
           </motion.div>
-        </Link>
+        </a>
 
         {/* Navigation - Conditional based on route */}
         <div className="flex items-center gap-6 sm:gap-8">
@@ -150,7 +168,7 @@ export function Header() {
           {/* Links - Only show when not logged in or not in admin/farmer dashboards */}
           {!isAdmin && !isFarmer && !user && (
             <>
-              <Link href="/signin">
+              <a href="/signin" onClick={(e) => { e.preventDefault(); navigate("/signin"); }}>
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -162,9 +180,9 @@ export function Header() {
                     Sign In
                   </Button>
                 </motion.div>
-              </Link>
+              </a>
 
-              <Link href="/get-started">
+              <a href="/get-started" onClick={(e) => { e.preventDefault(); navigate("/get-started"); }}>
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -178,13 +196,13 @@ export function Header() {
                     Get Started
                   </Button>
                 </motion.div>
-              </Link>
+              </a>
             </>
           )}
 
-          {/* Cart - Show only when logged in */}
-          {user && (
-            <Link href="/cart">
+          {/* Cart - Show only for buyers (not admin or farmer) */}
+          {user && user.role === "buyer" && (
+            <a href={cartUrl} onClick={(e) => { e.preventDefault(); navigate(cartUrl); }}>
               <motion.div 
                 className="relative flex items-center gap-2 hover:bg-white/40 px-3 py-2 rounded-lg cursor-pointer transition-all duration-300"
                 whileHover={{ scale: 1.05 }}
@@ -194,7 +212,7 @@ export function Header() {
                   Cart
                 </span>
 
-                {cartCount > 0 && (
+                {itemCount > 0 && (
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
@@ -203,12 +221,26 @@ export function Header() {
                     <Badge
                       className="absolute -top-2 -right-2 bg-emerald-gradient text-white min-w-5 h-5 flex items-center justify-center p-0 px-1.5 text-xs font-semibold rounded-full shadow-emerald"
                     >
-                      {Math.round(cartCount)}
+                      {itemCount}
                     </Badge>
                   </motion.div>
                 )}
               </motion.div>
-            </Link>
+            </a>
+          )}
+
+          {/* Bulk Buyer Badge - Show only for bulk buyers */}
+          {user && user.role === "buyer" && buyerType === "bulk" && (
+            <motion.div
+              className="flex items-center gap-2 px-3 py-2 bg-white/40 rounded-lg border border-white/40"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+            >
+              <Package className="w-4 h-4 text-slate-700" />
+              <span className="text-xs font-semibold text-slate-700">
+                Bulk Mode
+              </span>
+            </motion.div>
           )}
 
           {/* User Menu - Show when logged in */}

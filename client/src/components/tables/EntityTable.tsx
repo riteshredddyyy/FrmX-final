@@ -3,7 +3,7 @@ import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface Column<T> {
-  key: keyof T;
+  key: keyof T | string;
   label: string;
   sortable?: boolean;
   width?: string;
