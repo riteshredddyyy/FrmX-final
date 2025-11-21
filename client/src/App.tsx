@@ -24,11 +24,8 @@ import GetStartedPage from "@/pages/auth/GetStartedPage";
 // Buyer pages
 import Listings from "@/pages/Listings";
 import ProductDetailRouter from "@/pages/product/ProductDetailRouter";
-import Cart from "@/pages/Cart";
 import CartNew from "@/pages/CartNew";
-import Checkout from "@/pages/Checkout";
 import CheckoutNew from "@/pages/CheckoutNew";
-import OrderTracking from "@/pages/OrderTracking";
 import OrderTrackingNew from "@/pages/OrderTrackingNew";
 
 // Bulk Buyer pages

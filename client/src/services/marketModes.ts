@@ -1,137 +1,107 @@
 /**
- * Market Mode Types
- * Support for fixed, dynamic, and auction pricing modes
+ * Market Modes Service
+ * Handles different marketplace interaction modes (auction, fixed-price, etc.)
  */
 
-export type MarketMode = 'fixed' | 'dynamic' | 'auction' | 'negotiable';
-
-export interface PricingConfig {
-  mode: MarketMode;
-  basePrice: number;
-  currentPrice?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  bidIncrement?: number;
-  reservePrice?: number;
-  auctionEndTime?: Date;
-  priceHistory?: PriceHistoryPoint[];
-}
-
-export interface PriceHistoryPoint {
-  timestamp: Date;
-  price: number;
-  volume?: number;
-  reason?: string;
-}
+export type MarketMode = "fixed" | "auction" | "negotiable";
 
 export interface Bid {
   id: string;
-  userId: number;
-  userName: string;
+  buyerId: string;
+  userId: string; // Alias for buyerId
+  buyerName: string;
+  userName: string; // Alias for buyerName
   amount: number;
-  timestamp: Date;
-  status: 'active' | 'outbid' | 'winning' | 'lost' | 'won';
+  quantity: number;
+  timestamp: string;
+  status: "active" | "accepted" | "rejected" | "winning";
 }
 
-export interface AuctionDetails {
-  productId: number;
-  startTime: Date;
-  endTime: Date;
-  currentBid: number;
-  bidCount: number;
-  bids: Bid[];
+export interface AuctionData {
+  productId: string;
+  startPrice: number;
+  currentPrice: number;
+  currentBid?: number;
   minBidIncrement: number;
   reservePrice?: number;
-  reserveMet: boolean;
+  reserveMet?: boolean;
+  bidCount: number;
+  endTime: string;
+  bids: Bid[];
+  status: "active" | "ended";
 }
 
-/**
- * Calculate price based on market mode
- */
-export function calculatePrice(config: PricingConfig): number {
-  switch (config.mode) {
-    case 'fixed':
-      return config.basePrice;
+// Alias for compatibility
+export type AuctionDetails = AuctionData;
 
-    case 'dynamic':
-      return config.currentPrice || config.basePrice;
-
-    case 'auction':
-      return config.currentPrice || config.basePrice;
-
-    case 'negotiable':
-      return config.basePrice;
-
-    default:
-      return config.basePrice;
-  }
+export interface PriceHistoryPoint {
+  timestamp: string;
+  price: number;
+  volume: number;
+  reason?: string; // Optional reason for price change
 }
 
-/**
- * Validate bid amount
- */
-export function validateBid(
-  amount: number,
-  currentBid: number,
-  minIncrement: number,
-  reservePrice?: number
-): { valid: boolean; error?: string } {
-  if (amount <= currentBid) {
-    return {
-      valid: false,
-      error: `Bid must be higher than current bid of ₹${currentBid}`,
-    };
-  }
+export function getMarketMode(productId: string): MarketMode {
+  // Default to fixed pricing for all products
+  return "fixed";
+}
 
-  if (amount < currentBid + minIncrement) {
-    return {
-      valid: false,
-      error: `Minimum bid increment is ₹${minIncrement}`,
-    };
-  }
+export function placeBid(productId: string, amount: number, quantity: number): Promise<Bid> {
+  const userId = "current-user";
+  const userName = "Current User";
 
-  if (reservePrice && amount < reservePrice) {
+  return Promise.resolve({
+    id: `bid-${Date.now()}`,
+    buyerId: userId,
+    userId: userId,
+    buyerName: userName,
+    userName: userName,
+    amount,
+    quantity,
+    timestamp: new Date().toISOString(),
+    status: "active"
+  });
+}
+
+export function validateBid(amount: number, currentPrice: number): { valid: boolean; message?: string } {
+  if (amount <= currentPrice) {
     return {
       valid: false,
-      error: 'Bid does not meet reserve price',
+      message: "Bid must be higher than current price"
     };
   }
 
   return { valid: true };
 }
 
-/**
- * Get market mode badge properties
- */
-export function getMarketModeBadge(mode: MarketMode): {
-  label: string;
-  variant: 'default' | 'secondary' | 'outline' | 'destructive';
-  icon: string;
-} {
-  switch (mode) {
-    case 'fixed':
-      return {
-        label: 'Fixed Price',
-        variant: 'secondary',
-        icon: '💰',
-      };
-    case 'dynamic':
-      return {
-        label: 'Dynamic Pricing',
-        variant: 'default',
-        icon: '📊',
-      };
-    case 'auction':
-      return {
-        label: 'Auction',
-        variant: 'destructive',
-        icon: '🔨',
-      };
-    case 'negotiable':
-      return {
-        label: 'Negotiable',
-        variant: 'outline',
-        icon: '💬',
-      };
+export function getAuctionData(productId: string): Promise<AuctionData> {
+  return Promise.resolve({
+    productId,
+    startPrice: 100,
+    currentPrice: 120,
+    currentBid: 120,
+    minBidIncrement: 5,
+    reservePrice: 150,
+    reserveMet: false,
+    bidCount: 0,
+    endTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    bids: [],
+    status: "active"
+  });
+}
+
+export function getPriceHistory(productId: string): Promise<PriceHistoryPoint[]> {
+  // Generate sample price history
+  const now = Date.now();
+  const points: PriceHistoryPoint[] = [];
+
+  for (let i = 30; i >= 0; i--) {
+    points.push({
+      timestamp: new Date(now - i * 24 * 60 * 60 * 1000).toISOString(),
+      price: 100 + Math.random() * 20,
+      volume: Math.floor(Math.random() * 1000)
+    });
   }
+
+  return Promise.resolve(points);
 }

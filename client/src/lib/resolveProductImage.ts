@@ -1,33 +1,20 @@
 /**
- * Product Image Resolver
- * Handles all image paths with intelligent fallback logic
- * Ensures images always load without breaking
+ * Image resolution utility
+ * Provides fallback handling for product images
  */
 
-export function resolveProductImage(imageString: string | null | undefined): string {
-  // Handle null/undefined - use generic fallback
-  if (!imageString) {
+export function resolveProductImage(imagePath?: string): string {
+  if (!imagePath) {
     return "/images/fallback.svg";
   }
 
-  // Handle external URLs (HTTP/HTTPS) - pass through
-  if (imageString.startsWith("http://") || imageString.startsWith("https://")) {
-    return imageString;
+  // If it's already a full URL or starts with /, return as-is
+  if (imagePath.startsWith("http") || imagePath.startsWith("/")) {
+    return imagePath;
   }
 
-  // Handle already-resolved paths starting with /images/ - pass through
-  if (imageString.startsWith("/images/")) {
-    return imageString;
-  }
-
-  // Handle relative paths - map to /images/ directory
-  if (imageString.length > 0) {
-    return `/images/${imageString}`;
-  }
-
-  // Fallback for empty strings
-  return "/images/fallback.svg";
+  // Otherwise, prepend /images/
+  return `/images/${imagePath}`;
 }
 
 export default resolveProductImage;
-

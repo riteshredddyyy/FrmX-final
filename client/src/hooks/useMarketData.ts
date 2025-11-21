@@ -52,7 +52,12 @@ export function useMarketData(options: UseMarketDataOptions): MarketData {
     
     // Create subscription
     const subscription: MarketSubscription = {
+      channel: 'market',
       productId,
+      handler: (data: any) => {
+        // Main handler for WebSocket messages
+        console.log('Market data received:', data);
+      },
       onTick: (tick: MarketTick) => {
         setMarketData(prev => ({
           currentPrice: tick.price,
@@ -61,7 +66,7 @@ export function useMarketData(options: UseMarketDataOptions): MarketData {
           percentChange: tick.percentChange,
           direction: tick.direction,
           volume: tick.volume,
-          lastUpdate: tick.timestamp,
+          lastUpdate: Date.now(),
           orderBook: prev.orderBook,
           isLive: true,
         }));

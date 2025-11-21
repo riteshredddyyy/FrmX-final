@@ -252,7 +252,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onAddToCart
                         onClick={async () => {
                           try {
                             await addToCart({
-                              productId: product.id,
+                              productId: Number(product.id),
                               name: product.name,
                               pricePerKg: parseFloat(product.currentPrice),
                               quantityKg: quantity,

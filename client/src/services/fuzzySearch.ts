@@ -1,29 +1,22 @@
 /**
  * Fuzzy Search Service
- * Advanced search with typo tolerance and weighted scoring
+ * Provides intelligent search with typo tolerance and relevance scoring
  */
 
 export interface SearchResult<T> {
   item: T;
   score: number;
-  matches: SearchMatch[];
+  matches: string[];
 }
 
-export interface SearchMatch {
-  field: string;
-  indices: [number, number][];
-}
-
-export interface SearchOptions {
+export interface FuzzySearchOptions {
   keys: string[];
   threshold?: number;
-  includeScore?: boolean;
-  includeMatches?: boolean;
-  minMatchCharLength?: number;
+  caseSensitive?: boolean;
 }
 
 /**
- * Calculate Levenshtein distance (edit distance) between two strings
+ * Simple Levenshtein distance calculation
  */
 function levenshteinDistance(str1: string, str2: string): number {
   const matrix: number[][] = [];
@@ -42,9 +35,9 @@ function levenshteinDistance(str1: string, str2: string): number {
         matrix[i][j] = matrix[i - 1][j - 1];
       } else {
         matrix[i][j] = Math.min(
-          matrix[i - 1][j - 1] + 1, // substitution
-          matrix[i][j - 1] + 1,     // insertion
-          matrix[i - 1][j] + 1      // deletion
+          matrix[i - 1][j - 1] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j] + 1
         );
       }
     }
@@ -54,136 +47,109 @@ function levenshteinDistance(str1: string, str2: string): number {
 }
 
 /**
- * Calculate fuzzy match score (0-1, higher is better)
+ * Calculate relevance score (0-1, where 1 is perfect match)
  */
-function calculateScore(query: string, target: string): number {
-  const queryLower = query.toLowerCase();
-  const targetLower = target.toLowerCase();
+function calculateScore(query: string, text: string, caseSensitive = false): number {
+  if (!query || !text) return 0;
+
+  const q = caseSensitive ? query : query.toLowerCase();
+  const t = caseSensitive ? text : text.toLowerCase();
 
   // Exact match
-  if (queryLower === targetLower) return 1.0;
+  if (t === q) return 1.0;
 
-  // Starts with query
-  if (targetLower.startsWith(queryLower)) return 0.9;
-
-  // Contains query
-  if (targetLower.includes(queryLower)) return 0.7;
+  // Contains match
+  if (t.includes(q)) return 0.8;
 
   // Fuzzy match using Levenshtein distance
-  const distance = levenshteinDistance(queryLower, targetLower);
-  const maxLength = Math.max(query.length, target.length);
+  const distance = levenshteinDistance(q, t);
+  const maxLength = Math.max(q.length, t.length);
   const similarity = 1 - distance / maxLength;
 
-  return Math.max(0, similarity);
+  return similarity * 0.6;
 }
 
-/**
- * Search through array with fuzzy matching
- */
 export function fuzzySearch<T extends Record<string, any>>(
   items: T[],
   query: string,
-  options: SearchOptions
+  options: FuzzySearchOptions
 ): SearchResult<T>[] {
-  const {
-    keys,
-    threshold = 0.3,
-    includeScore = true,
-    includeMatches = false,
-  } = options;
-
-  if (!query || query.trim() === '') {
-    return items.map(item => ({ item, score: 1, matches: [] }));
+  if (!query || query.trim() === "") {
+    return items.map((item) => ({ item, score: 1, matches: [] }));
   }
 
+  const { keys, threshold = 0.3, caseSensitive = false } = options;
   const results: SearchResult<T>[] = [];
 
   for (const item of items) {
-    let bestScore = 0;
-    const matches: SearchMatch[] = [];
+    let maxScore = 0;
+    const matches: string[] = [];
 
     for (const key of keys) {
-      const value = String(item[key] || '');
-      const score = calculateScore(query, value);
-
-      if (score > bestScore) {
-        bestScore = score;
-      }
-
-      if (includeMatches && score > threshold) {
-        matches.push({ field: key, indices: [] });
+      const value = item[key];
+      if (typeof value === "string") {
+        const score = calculateScore(query, value, caseSensitive);
+        if (score > maxScore) {
+          maxScore = score;
+        }
+        if (score >= threshold) {
+          matches.push(key);
+        }
       }
     }
 
-    if (bestScore >= threshold) {
-      results.push({ item, score: bestScore, matches });
+    if (maxScore >= threshold) {
+      results.push({ item, score: maxScore, matches });
     }
   }
 
-  // Sort by score (highest first)
-  results.sort((a, b) => b.score - a.score);
+  return results.sort((a, b) => b.score - a.score);
+}
 
-  return results;
+export function highlightMatches(text: string, query: string): string {
+  if (!query) return text;
+
+  const regex = new RegExp(`(${query})`, "gi");
+  return text.replace(regex, "<mark>$1</mark>");
 }
 
 /**
- * Get search suggestions based on trending and popular queries
+ * Weighted search with field importance
  */
-export function getSearchSuggestions(
-  query: string,
-  trendingSearches: string[],
-  limit: number = 5
-): string[] {
-  if (!query) return trendingSearches.slice(0, limit);
-
-  const suggestions = fuzzySearch(
-    trendingSearches.map(s => ({ term: s })),
-    query,
-    { keys: ['term'], threshold: 0.4 }
-  );
-
-  return suggestions
-    .slice(0, limit)
-    .map(s => s.item.term);
-}
-
-/**
- * Weighted search scoring with boost factors
- */
-export interface WeightedSearchOptions extends SearchOptions {
-  weights?: Record<string, number>;
-}
-
 export function weightedSearch<T extends Record<string, any>>(
   items: T[],
   query: string,
-  options: WeightedSearchOptions
+  options: FuzzySearchOptions & { weights?: Record<string, number> }
 ): SearchResult<T>[] {
-  const { keys, weights = {}, threshold = 0.3 } = options;
-
+  const { keys, weights = {}, threshold = 0.3, caseSensitive = false } = options;
   const results: SearchResult<T>[] = [];
 
   for (const item of items) {
     let totalScore = 0;
     let totalWeight = 0;
+    const matches: string[] = [];
 
     for (const key of keys) {
-      const value = String(item[key] || '');
-      const score = calculateScore(query, value);
+      const value = item[key];
       const weight = weights[key] || 1;
 
-      totalScore += score * weight;
-      totalWeight += weight;
+      if (typeof value === "string") {
+        const score = calculateScore(query, value, caseSensitive);
+        totalScore += score * weight;
+        totalWeight += weight;
+
+        if (score >= threshold) {
+          matches.push(key);
+        }
+      }
     }
 
-    const normalizedScore = totalWeight > 0 ? totalScore / totalWeight : 0;
+    const averageScore = totalWeight > 0 ? totalScore / totalWeight : 0;
 
-    if (normalizedScore >= threshold) {
-      results.push({ item, score: normalizedScore, matches: [] });
+    if (averageScore >= threshold) {
+      results.push({ item, score: averageScore, matches });
     }
   }
 
-  results.sort((a, b) => b.score - a.score);
-
-  return results;
+  return results.sort((a, b) => b.score - a.score);
 }

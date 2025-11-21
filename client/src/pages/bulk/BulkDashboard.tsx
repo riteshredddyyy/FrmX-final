@@ -15,9 +15,13 @@ import {
  */
 export default function BulkDashboard() {
   const [, setLocation] = useLocation();
-  const { requireBulk } = useBuyerType();
+  const { isBulk, isLoading } = useBuyerType();
 
-  if (!requireBulk("/bulk/market")) return null;
+  // Redirect if not bulk buyer
+  if (!isLoading && !isBulk) {
+    setLocation("/home");
+    return null;
+  }
 
   return (
     <div className="min-h-screen pt-20 pb-16 px-4 md:px-10">

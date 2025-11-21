@@ -12,10 +12,14 @@ import { Card, CardContent } from "@/components/ui/card";
  */
 export default function BulkCart() {
   const [, setLocation] = useLocation();
-  const { requireBulk } = useBuyerType();
+  const { isBulk, isLoading } = useBuyerType();
   const { items, updateQuantity, removeFromCart, updateDeliveryDate, updateSpecialInstructions, total } = useBulkCart();
 
-  if (!requireBulk("/bulk/market")) return null;
+  // Redirect if not bulk buyer
+  if (!isLoading && !isBulk) {
+    setLocation("/home");
+    return null;
+  }
 
   if (items.length === 0) {
     return (

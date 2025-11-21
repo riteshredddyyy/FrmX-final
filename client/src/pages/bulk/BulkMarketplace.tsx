@@ -16,14 +16,15 @@ import { Search, Filter, Grid3x3, List } from "lucide-react";
  * Enforces 150 kg minimum throughout
  */
 export default function BulkMarketplace() {
-  const { isBulk, requireBulk } = useBuyerType();
+  const { isBulk, isLoading: buyerTypeLoading } = useBuyerType();
   const [, setLocation] = useLocation();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters, setShowFilters] = useState(false);
 
-  // Check access
-  if (!requireBulk("/")) {
+  // Redirect if not bulk buyer
+  if (!buyerTypeLoading && !isBulk) {
+    setLocation("/home");
     return null;
   }
 

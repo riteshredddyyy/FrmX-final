@@ -1,206 +1,76 @@
-import type { Produce, BuyerType, MIN_BULK_QTY } from "@shared/schema";
+/**
+ * Bulk Pricing Engine
+ * Calculates volume-based pricing tiers for bulk purchases
+ */
 
-export const MIN_BULK_QUANTITY = 150; // kg
+export const MIN_BULK_QUANTITY = 150;
 
-export interface TieredPrice {
-  min: number;
-  max?: number;
+export interface PriceTier {
+  minQuantity: number;
+  maxQuantity: number | null;
   pricePerKg: number;
+  discount: number;
+  label: string;
 }
 
-export interface PricingBreakdown {
-  itemId: string;
-  productId: string;
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-  subtotal: number;
-  discountAmount: number;
-  discountPercent: number;
-  error?: {
-    code: string;
-    message: string;
-  };
-}
-
-export interface ComputePricingResult {
-  items: PricingBreakdown[];
-  totalQuantity: number;
-  subtotal: number;
-  totalDiscount: number;
-  total: number;
-  validationErrors: any[];
-  isValid: boolean;
-}
-
-/**
- * Get tiered price based on quantity
- */
-export function getTieredPrice(tieredPricing: TieredPrice[] | undefined, quantity: number): number | null {
-  if (!tieredPricing || !Array.isArray(tieredPricing) || tieredPricing.length === 0) {
-    return null;
-  }
-
-  const sorted = [...tieredPricing].sort((a, b) => a.min - b.min);
-
-  for (const tier of sorted) {
-    if (tier.max !== undefined && tier.max !== null) {
-      if (quantity >= tier.min && quantity <= tier.max) {
-        return tier.pricePerKg;
-      }
-    } else {
-      if (quantity >= tier.min) {
-        return tier.pricePerKg;
-      }
-    }
-  }
-
-  return null;
-}
-
-/**
- * Compute price for a single product
- */
-export function computeProductPrice(
-  product: Produce,
-  quantity: number,
-  buyerType: BuyerType
-): PricingBreakdown {
-  const qty = Number(quantity);
-  const productId = product.id || "";
-
-  // Input validation
-  if (isNaN(qty) || qty <= 0) {
-    return {
-      itemId: `item-${productId}`,
-      productId,
-      productName: product.name,
-      quantity: qty,
-      unitPrice: 0,
-      subtotal: 0,
-      discountAmount: 0,
-      discountPercent: 0,
-      error: {
-        code: "INVALID_QUANTITY",
-        message: "Quantity must be a positive number",
-      },
-    };
-  }
-
-  // Retail pricing for small buyers
-  if (buyerType === "small") {
-    const retailPrice = Number(product.currentPrice || 0);
-    return {
-      itemId: `item-${productId}`,
-      productId,
-      productName: product.name,
-      quantity: qty,
-      unitPrice: retailPrice,
-      subtotal: retailPrice * qty,
-      discountAmount: 0,
-      discountPercent: 0,
-    };
-  }
-
-  // Bulk pricing for bulk buyers - enforce 150 kg minimum
-  if (qty < MIN_BULK_QUANTITY) {
-    return {
-      itemId: `item-${productId}`,
-      productId,
-      productName: product.name,
-      quantity: qty,
-      unitPrice: 0,
-      subtotal: 0,
-      discountAmount: 0,
-      discountPercent: 0,
-      error: {
-        code: "BULK_MIN_QTY",
-        message: `Minimum bulk order is ${MIN_BULK_QUANTITY} kg. You have ${qty} kg. Add ${MIN_BULK_QUANTITY - qty} kg more.`,
-      },
-    };
-  }
-
-  // Determine bulk unit price: tiered > bulk_price_per_kg > (retail * 0.9)
-  let bulkPrice: number;
-
-  // Check tiered pricing first (if available)
-  if ((product as any).tiered_pricing) {
-    const tieredPrice = getTieredPrice((product as any).tiered_pricing as TieredPrice[], qty);
-    if (tieredPrice !== null) {
-      bulkPrice = tieredPrice;
-    } else if ((product as any).bulk_price_per_kg) {
-      bulkPrice = Number((product as any).bulk_price_per_kg);
-    } else {
-      // Default 10% discount off retail
-      bulkPrice = Number(product.currentPrice || 0) * 0.9;
-    }
-  } else if ((product as any).bulk_price_per_kg) {
-    bulkPrice = Number((product as any).bulk_price_per_kg);
-  } else {
-    // Default 10% discount off retail
-    bulkPrice = Number(product.currentPrice || 0) * 0.9;
-  }
-
-  const retailPrice = Number(product.currentPrice || 0);
-  const subtotal = bulkPrice * qty;
-  const retailSubtotal = retailPrice * qty;
-  const discountAmount = retailSubtotal - subtotal;
-  const discountPercent = retailSubtotal > 0 ? (discountAmount / retailSubtotal) * 100 : 0;
-
-  return {
-    itemId: `item-${productId}`,
-    productId,
-    productName: product.name,
-    quantity: qty,
-    unitPrice: bulkPrice,
-    subtotal,
-    discountAmount,
-    discountPercent: Math.round(discountPercent * 100) / 100,
-  };
-}
-
-/**
- * Main: Compute pricing for cart items
- */
-export function computeBulkPrice(
-  items: Array<{ product: Produce; quantity: number }>,
-  buyerType: BuyerType
-): ComputePricingResult {
-  const pricingBreakdown = items.map(({ product, quantity }) =>
-    computeProductPrice(product, quantity, buyerType)
+export function calculateBulkPrice(basePrice: number, quantity: number): number {
+  const tiers = getBulkPriceTiers(basePrice);
+  const tier = tiers.find(
+    (t) => quantity >= t.minQuantity && (t.maxQuantity === null || quantity <= t.maxQuantity)
   );
 
-  const validationErrors = pricingBreakdown
-    .filter((item) => item.error)
-    .map((item) => item.error);
-
-  const validItems = pricingBreakdown.filter((item) => !item.error);
-
-  const totalQuantity = validItems.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = validItems.reduce((sum, item) => sum + item.subtotal, 0);
-  const totalDiscount = validItems.reduce((sum, item) => sum + item.discountAmount, 0);
-
-  return {
-    items: pricingBreakdown,
-    totalQuantity,
-    subtotal,
-    totalDiscount,
-    total: subtotal,
-    validationErrors,
-    isValid: validationErrors.length === 0,
-  };
+  return tier ? tier.pricePerKg : basePrice;
 }
 
-/**
- * Format price display: ₹ per kg
- */
+export function getBulkPriceTiers(basePrice: number): PriceTier[] {
+  return [
+    {
+      minQuantity: 150,
+      maxQuantity: 499,
+      pricePerKg: basePrice,
+      discount: 0,
+      label: "Standard"
+    },
+    {
+      minQuantity: 500,
+      maxQuantity: 999,
+      pricePerKg: basePrice * 0.95,
+      discount: 5,
+      label: "Volume"
+    },
+    {
+      minQuantity: 1000,
+      maxQuantity: 4999,
+      pricePerKg: basePrice * 0.90,
+      discount: 10,
+      label: "Wholesale"
+    },
+    {
+      minQuantity: 5000,
+      maxQuantity: null,
+      pricePerKg: basePrice * 0.85,
+      discount: 15,
+      label: "Enterprise"
+    }
+  ];
+}
+
+export function getTotalPrice(basePrice: number, quantity: number): number {
+  const pricePerKg = calculateBulkPrice(basePrice, quantity);
+  return pricePerKg * quantity;
+}
+
+export function getSavings(basePrice: number, quantity: number): number {
+  const standardTotal = basePrice * quantity;
+  const bulkTotal = getTotalPrice(basePrice, quantity);
+  return standardTotal - bulkTotal;
+}
+
 export function formatBulkPrice(price: number): string {
-  return `₹${price.toFixed(2)}/kg`;
+  return `₹${price.toFixed(2)}`;
 }
 
-/**
- * Format price per 100 kg display
- */
-export function formatPricePer100kg(price: number): string {
-  return `₹${(price * 100).toFixed(2)}/100kg`;
+export function formatPricePer100kg(pricePerKg: number): string {
+  const pricePer100kg = pricePerKg * 100;
+  return `₹${pricePer100kg.toFixed(2)}/100kg`;
 }

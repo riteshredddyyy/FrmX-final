@@ -31,8 +31,8 @@ export function AuctionInterface({
   const [error, setError] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const suggestedBid = auction.currentBid + auction.minBidIncrement;
-  const userBids = auction.bids.filter((b) => b.userId === currentUserId);
+  const suggestedBid = (auction.currentBid ?? auction.currentPrice) + auction.minBidIncrement;
+  const userBids = auction.bids.filter((b) => String(b.userId) === String(currentUserId));
   const isWinning = userBids.some((b) => b.status === 'winning');
 
   useEffect(() => {
@@ -49,13 +49,11 @@ export function AuctionInterface({
 
     const validation = validateBid(
       amount,
-      auction.currentBid,
-      auction.minBidIncrement,
-      auction.reservePrice
+      auction.currentBid ?? auction.currentPrice
     );
 
     if (!validation.valid) {
-      setError(validation.error!);
+      setError(validation.message || 'Invalid bid');
       return;
     }
 
@@ -103,7 +101,7 @@ export function AuctionInterface({
             animate={{ scale: 1 }}
             className="text-4xl font-bold text-primary"
           >
-            ₹{auction.currentBid.toLocaleString()}
+            ₹{(auction.currentBid ?? auction.currentPrice).toLocaleString()}
           </motion.div>
           <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
@@ -190,7 +188,7 @@ interface BidHistoryProps {
 
 function BidHistory({ bids, currentUserId }: BidHistoryProps) {
   const recentBids = [...bids]
-    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 10);
 
   return (
@@ -210,7 +208,7 @@ function BidHistory({ bids, currentUserId }: BidHistoryProps) {
               exit={{ opacity: 0, x: 20 }}
               className={cn(
                 'flex items-center justify-between p-3 rounded-lg border',
-                bid.userId === currentUserId
+                String(bid.userId) === String(currentUserId)
                   ? 'bg-primary/5 border-primary/20'
                   : 'bg-accent/30 border-border'
               )}
@@ -219,7 +217,7 @@ function BidHistory({ bids, currentUserId }: BidHistoryProps) {
                 <div>
                   <div className="font-medium text-sm">
                     {bid.userName}
-                    {bid.userId === currentUserId && (
+                    {String(bid.userId) === String(currentUserId) && (
                       <span className="text-xs text-primary ml-2">(You)</span>
                     )}
                   </div>

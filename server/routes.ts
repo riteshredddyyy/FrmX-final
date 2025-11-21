@@ -93,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ============================================================================
   
   // Demo users for testing
-  const demoUsers: Record<string, { id: string; password: string; name: string; role: "admin" | "farmer" | "buyer" }> = {
+  const demoUsers: Record<string, { id: string; password: string; name: string; role: "admin" | "farmer" | "buyer"; buyerType?: string }> = {
     "farmer@frmx.com": {
       id: "farmer-1",
       password: "farmer123",

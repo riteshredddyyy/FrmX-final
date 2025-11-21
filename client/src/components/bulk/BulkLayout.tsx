@@ -2,7 +2,7 @@ import React from "react";
 import { Header } from "@/components/Header";
 
 interface BulkLayoutProps {
-  children: React.NodeNode;
+  children: React.ReactNode;
 }
 
 /**

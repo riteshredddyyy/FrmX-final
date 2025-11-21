@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
  */
 export default function BulkCheckout() {
   const [, setLocation] = useLocation();
-  const { requireBulk } = useBuyerType();
+  const { isBulk, isLoading } = useBuyerType();
   const { items, total, checkout } = useBulkCart();
   const { toast } = useToast();
 
@@ -29,7 +29,11 @@ export default function BulkCheckout() {
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  if (!requireBulk("/bulk/market")) return null;
+  // Redirect if not bulk buyer
+  if (!isLoading && !isBulk) {
+    setLocation("/home");
+    return null;
+  }
 
   if (items.length === 0) {
     return (

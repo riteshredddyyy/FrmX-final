@@ -1,9 +1,9 @@
 /**
- * Real-time Market WebSocket Service
- * Provides live price updates, tick-by-tick movements, and order book streaming
+ * Market WebSocket Service
+ * Manages WebSocket connections for real-time market data
  */
 
-import { calculateMarketPrice, generateOrderBook, type PriceFactors, type OrderBookEntry } from './marketEngine';
+export type MessageHandler = (data: any) => void;
 
 export interface MarketTick {
   productId: string;
@@ -11,159 +11,128 @@ export interface MarketTick {
   previousPrice: number;
   change: number;
   percentChange: number;
-  timestamp: number;
-  volume: number;
   direction: 'up' | 'down' | 'neutral';
+  volume: number;
+  timestamp: string;
 }
 
 export interface MarketSubscription {
+  channel: string;
   productId: string;
-  onTick: (tick: MarketTick) => void;
-  onOrderBook?: (orders: OrderBookEntry[]) => void;
+  handler: MessageHandler;
+  onTick?: (tick: MarketTick) => void;
+  onOrderBook?: (orders: any[]) => void;
 }
 
-class MarketWebSocketService {
-  private subscriptions: Map<string, MarketSubscription[]> = new Map();
-  private intervals: Map<string, NodeJS.Timeout> = new Map();
-  private priceCache: Map<string, number> = new Map();
-  private connected: boolean = false;
+export interface WebSocketConfig {
+  url?: string;
+  reconnect?: boolean;
+  reconnectInterval?: number;
+}
 
-  /**
-   * Initialize simulated WebSocket connection
-   * In production, this would connect to a real WebSocket server
-   */
-  connect() {
-    if (this.connected) return;
-    
-    this.connected = true;
-    console.log('[MarketWS] Connected to market data stream');
+export class MarketWebSocket {
+  private ws: WebSocket | null = null;
+  private handlers: Map<string, MessageHandler[]> = new Map();
+  private reconnectAttempts = 0;
+  private maxReconnectAttempts = 5;
+  private config: WebSocketConfig;
+
+  constructor(config: WebSocketConfig = {}) {
+    this.config = {
+      url: config.url || "ws://localhost:5000",
+      reconnect: config.reconnect ?? true,
+      reconnectInterval: config.reconnectInterval || 3000
+    };
   }
 
-  /**
-   * Subscribe to real-time price updates for a product
-   */
-  subscribe(subscription: MarketSubscription) {
-    const { productId } = subscription;
-    
-    if (!this.subscriptions.has(productId)) {
-      this.subscriptions.set(productId, []);
-    }
-    
-    this.subscriptions.get(productId)!.push(subscription);
-    
-    // Start simulated price ticks if not already running
-    if (!this.intervals.has(productId)) {
-      this.startPriceTicks(productId);
+  connect(): void {
+    try {
+      // For now, just simulate connection without actual WebSocket
+      // In production, this would connect to a real WebSocket server
+      console.log("Market WebSocket connection simulated");
+    } catch (error) {
+      console.error("Failed to connect WebSocket:", error);
     }
   }
 
-  /**
-   * Unsubscribe from price updates
-   */
-  unsubscribe(productId: string, callback: (tick: MarketTick) => void) {
-    const subs = this.subscriptions.get(productId);
-    if (!subs) return;
-    
-    const filtered = subs.filter(sub => sub.onTick !== callback);
-    
-    if (filtered.length === 0) {
-      // No more subscribers, stop ticks
-      this.stopPriceTicks(productId);
-      this.subscriptions.delete(productId);
-    } else {
-      this.subscriptions.set(productId, filtered);
+  disconnect(): void {
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
     }
   }
 
-  /**
-   * Start simulated real-time price ticks
-   */
-  private startPriceTicks(productId: string) {
-    // Get initial price from cache or use default
-    const initialPrice = this.priceCache.get(productId) || 50;
-    this.priceCache.set(productId, initialPrice);
-
-    // Simulate tick-by-tick updates every 2-5 seconds
-    const interval = setInterval(() => {
-      const currentPrice = this.priceCache.get(productId) || initialPrice;
-      
-      // Calculate new price with micro-movements
-      const factors: PriceFactors = {
-        basePrice: currentPrice,
-        demand: 0.5 + Math.random() * 0.3, // Randomized demand
-        supply: 0.5 + Math.random() * 0.3, // Randomized supply
-        volatility: 0.1 + Math.random() * 0.2, // Low to medium volatility
-        seasonality: 0,
-        eventImpact: (Math.random() - 0.5) * 0.05, // Small random events
-        timestamp: Date.now(),
-      };
-      
-      const newPrice = calculateMarketPrice(factors);
-      const change = newPrice - currentPrice;
-      const percentChange = (change / currentPrice) * 100;
-      
-      // Update cache
-      this.priceCache.set(productId, newPrice);
-      
-      // Create tick
-      const tick: MarketTick = {
-        productId,
-        price: newPrice,
-        previousPrice: currentPrice,
-        change,
-        percentChange,
-        timestamp: Date.now(),
-        volume: Math.floor(Math.random() * 1000) + 100,
-        direction: change > 0 ? 'up' : change < 0 ? 'down' : 'neutral',
-      };
-      
-      // Notify all subscribers
-      const subs = this.subscriptions.get(productId);
-      if (subs) {
-        subs.forEach(sub => {
-          sub.onTick(tick);
-          
-          // Send order book if requested
-          if (sub.onOrderBook) {
-            const orders = generateOrderBook(newPrice);
-            sub.onOrderBook(orders);
-          }
-        });
+  subscribe(subscriptionOrChannel: MarketSubscription | string, handler?: MessageHandler): void {
+    // Support both old (channel, handler) and new (subscription object) signatures
+    if (typeof subscriptionOrChannel === 'string') {
+      const channel = subscriptionOrChannel;
+      if (handler) {
+        if (!this.handlers.has(channel)) {
+          this.handlers.set(channel, []);
+        }
+        this.handlers.get(channel)?.push(handler);
       }
-    }, 2000 + Math.random() * 3000); // 2-5 second intervals
-    
-    this.intervals.set(productId, interval);
-  }
-
-  /**
-   * Stop price ticks for a product
-   */
-  private stopPriceTicks(productId: string) {
-    const interval = this.intervals.get(productId);
-    if (interval) {
-      clearInterval(interval);
-      this.intervals.delete(productId);
+    } else {
+      // Handle subscription object
+      const subscription = subscriptionOrChannel;
+      if (!this.handlers.has(subscription.channel)) {
+        this.handlers.set(subscription.channel, []);
+      }
+      if (subscription.handler) {
+        this.handlers.get(subscription.channel)?.push(subscription.handler);
+      }
     }
   }
 
-  /**
-   * Disconnect and cleanup
-   */
-  disconnect() {
-    this.intervals.forEach(interval => clearInterval(interval));
-    this.intervals.clear();
-    this.subscriptions.clear();
-    this.connected = false;
-    console.log('[MarketWS] Disconnected from market data stream');
+  unsubscribe(channel: string, handler?: MessageHandler): void {
+    if (!handler) {
+      // Remove all handlers for this channel
+      this.handlers.delete(channel);
+      return;
+    }
+
+    const handlers = this.handlers.get(channel);
+    if (handlers) {
+      const index = handlers.indexOf(handler);
+      if (index > -1) {
+        handlers.splice(index, 1);
+      }
+    }
   }
 
-  /**
-   * Check connection status
-   */
-  isConnected(): boolean {
-    return this.connected;
+  send(channel: string, data: any): void {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ channel, data }));
+    }
   }
 }
 
-// Singleton instance
-export const marketWebSocket = new MarketWebSocketService();
+export const marketWebSocket = new MarketWebSocket();
+
+export function subscribeToPrice(productId: string, callback: (price: number) => void): () => void {
+  const handler = (data: any) => {
+    if (data.productId === productId) {
+      callback(data.price);
+    }
+  };
+
+  marketWebSocket.subscribe("price", handler);
+
+  return () => {
+    marketWebSocket.unsubscribe("price", handler);
+  };
+}
+
+export function subscribeToOrderBook(productId: string, callback: (orderBook: any) => void): () => void {
+  const handler = (data: any) => {
+    if (data.productId === productId) {
+      callback(data.orderBook);
+    }
+  };
+
+  marketWebSocket.subscribe("orderBook", handler);
+
+  return () => {
+    marketWebSocket.unsubscribe("orderBook", handler);
+  };
+}
